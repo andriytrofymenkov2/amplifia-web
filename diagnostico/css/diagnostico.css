@@ -88,7 +88,7 @@ body.dark .link { color: rgba(239,236,229,.65); }
 .intro h1 em { color: var(--lime); }
 .intro .lead { margin: 26px 0 40px; }
 .intro-stats { display: flex; flex-wrap: wrap; gap: 14px 40px; margin: 52px 0 0; padding-top: 28px; border-top: 1px solid rgba(239,236,229,.18); }
-.intro-stats div { font-size: 14px; color: rgba(239,236,229,.7); }
+.intro-stats div { text-align: center; font-size: 14px; color: rgba(239,236,229,.7); }
 .intro-stats b { display: block; white-space: nowrap; font-family: var(--serif); font-weight: 400; font-size: 40px; color: var(--paper); line-height: 1.1; }
 .intro-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: center; }
 .kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; font-weight: 500; color: var(--paper); margin-bottom: 26px; }
