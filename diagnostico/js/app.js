@@ -648,7 +648,7 @@ function fodaQ(k, t, items) {
   return `<div class="foda-q f-${k}"><h4>${t}<span>${k === 'F' || k === 'D' ? 'interno' : 'externo'}</span></h4><ul>${items.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
 }
 function estadoEnvio() {
-  if (S.sent === 'ok') return 'Recibimos tu diagnóstico. Te vamos a contactar para coordinar la devolución.';
+  if (S.sent === 'ok') return `Listo. Te enviamos una copia a <b>${esc(S.lead.email)}</b> (si no la ves, revisá Spam o Promociones).`;
   if (S.sent === 'error') return 'No pudimos registrar el envío. Descargá tu PDF o escribinos por WhatsApp.';
   if (S.sent === 'sending') return 'Registrando tu diagnóstico…';
   return '';
