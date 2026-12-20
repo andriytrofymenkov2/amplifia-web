@@ -124,7 +124,7 @@ function vIntro(el) {
   introVista = true;
   const enCurso = S.idx === 0 && Object.keys(S.resp).length + Object.keys(S.perfil).length > 0 && !S.done;
   el.classList.add('intro');
-  const muestra = [62, 48, 70, 35, 55, 40, 66, 30, 25, 58, 72, 45].map((score, i) => ({ score, pilar: A.areas[i].pilar }));
+  const muestra = [62, 48, 78, 35, 55, 40, 66, 30, 25, 58, 64, 45].map((score, i) => ({ score, pilar: A.areas[i].pilar }));
   el.innerHTML = `
     <div class="intro-grid">
       <div>
@@ -143,7 +143,9 @@ function vIntro(el) {
         </div>
       </div>
       <figure class="intro-preview" aria-hidden="true">
-        ${radarSVG(muestra, { mini: true })}
+        ${heroRadar(muestra)}
+        <div class="hr-chip hr-chip-a"><span>Índice de madurez</span><b>52<i>/100</i></b><em>En desarrollo</em></div>
+        <div class="hr-chip hr-chip-b"><span class="hr-dot"></span>Fortaleza<b>Calidad y mejora</b></div>
         <figcaption>Así se ve tu resultado</figcaption>
       </figure>
     </div>
@@ -163,6 +165,48 @@ function vIntro(el) {
   if (nv) nv.onclick = () => { reset(); S.start = Date.now(); next(); };
   const ver = el.querySelector('[data-ver]');
   if (ver) ver.onclick = () => go(steps.findIndex(s => s.t === 'res'));
+}
+
+/* Radar de la portada: barrido, glow, sectores por pilar y puntos con pulso */
+function heroRadar(areas) {
+  const R = 150, n = areas.length, step = 2 * Math.PI / n, f = v => v.toFixed(1);
+  const ang = i => -Math.PI / 2 + i * step, pt = (i, r) => [Math.cos(ang(i)) * r, Math.sin(ang(i)) * r];
+  const col = { procesos: '#d7f24a', ia: '#9b6bff', personas: '#ff8a3d' };
+  const cortos = ['Estrategia', 'Procesos', 'Calidad', 'Comercial', 'Compras', 'Finanzas', 'Seguridad', 'Datos', 'Sistemas e IA', 'Liderazgo', 'Equipos', 'Talento'];
+  let s = `<defs>
+    <radialGradient id="hrFill" cx="0" cy="0" r="150" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#d7f24a" stop-opacity=".55"/><stop offset="1" stop-color="#d7f24a" stop-opacity=".12"/></radialGradient>
+    <linearGradient id="hrSweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d7f24a" stop-opacity="0"/><stop offset="1" stop-color="#d7f24a" stop-opacity=".28"/></linearGradient>
+    <filter id="hrGlow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>`;
+  // sectores por pilar
+  areas.forEach((a, i) => {
+    const [x1, y1] = [Math.cos(ang(i) - step / 2) * R, Math.sin(ang(i) - step / 2) * R];
+    const [x2, y2] = [Math.cos(ang(i) + step / 2) * R, Math.sin(ang(i) + step / 2) * R];
+    s += `<path class="hr-sec" d="M0 0 L${f(x1)} ${f(y1)} A${R} ${R} 0 0 1 ${f(x2)} ${f(y2)} Z" fill="${col[a.pilar]}"/>`;
+  });
+  // anillos y ejes
+  [25, 50, 75, 100].forEach(v => { s += `<circle class="hr-ring" r="${R * v / 100}"/>`; });
+  areas.forEach((_, i) => { const [x, y] = pt(i, R); s += `<line class="hr-axis" x1="0" y1="0" x2="${f(x)}" y2="${f(y)}"/>`; });
+  s += `<circle class="hr-orbit" r="${R + 14}"/>`;
+  // barrido
+  const a0 = -Math.PI / 2, a1 = a0 + Math.PI / 3.2;
+  s += `<g class="hr-sweep"><path d="M0 0 L${f(Math.cos(a0) * R)} ${f(Math.sin(a0) * R)} A${R} ${R} 0 0 1 ${f(Math.cos(a1) * R)} ${f(Math.sin(a1) * R)} Z" fill="url(#hrSweep)"/><line x1="0" y1="0" x2="${f(Math.cos(a1) * R)}" y2="${f(Math.sin(a1) * R)}" stroke="#d7f24a" stroke-opacity=".55" stroke-width="1.2"/></g>`;
+  // forma con glow
+  const pts = areas.map((a, i) => pt(i, R * Math.max(a.score, 4) / 100));
+  const poly = pts.map(p => p.map(f).join(',')).join(' ');
+  s += `<g class="hr-shape"><polygon points="${poly}" fill="#d7f24a" opacity=".35" filter="url(#hrGlow)"/><polygon points="${poly}" fill="url(#hrFill)" stroke="#d7f24a" stroke-width="2" stroke-linejoin="round"/></g>`;
+  // puntos con pulso
+  pts.forEach((p, i) => {
+    const c = col[areas[i].pilar];
+    s += `<g transform="translate(${f(p[0])} ${f(p[1])})"><circle class="hr-pulse" r="5" fill="${c}" style="--i:${i}"/><circle class="hr-pt" r="4" fill="${c}" style="--i:${i}"/></g>`;
+  });
+  s += `<circle r="3" fill="#d7f24a"/>`;
+  // nombres de las áreas
+  areas.forEach((a, i) => {
+    const [x, y] = pt(i, R + 30), anc = Math.abs(x) < 8 ? 'middle' : x > 0 ? 'start' : 'end';
+    s += `<text class="hr-lbl" x="${f(x)}" y="${f(y + 4)}" text-anchor="${anc}" style="--i:${i}">${cortos[i] || ''}</text>`;
+  });
+  return `<svg class="hero-radar" viewBox="-235 -205 470 410" role="img" aria-label="Ejemplo de mapa de madurez">${s}</svg>`;
 }
 
 /* Opciones genéricas (perfil / escala / contexto) */
