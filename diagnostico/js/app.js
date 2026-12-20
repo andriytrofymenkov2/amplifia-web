@@ -143,7 +143,7 @@ function vIntro(el) {
         </div>
       </div>
       <figure class="intro-preview" aria-hidden="true">
-        ${radarSVG(muestra, { mini: true })}
+        ${radarSVG(muestra, { mini: true, barrido: true })}
         <figcaption>Así se ve tu resultado</figcaption>
       </figure>
     </div>
@@ -428,7 +428,7 @@ function foda(areas) {
 }
 
 /* ---------------------------------------------------------------- radar */
-function radarSVG(areas, { mini = false, e = 1 } = {}) {
+function radarSVG(areas, { mini = false, e = 1, barrido = false } = {}) {
   const R = 200, LH = 15 * e, n = areas.length, step = 2 * Math.PI / n;
   const ang = i => -Math.PI / 2 + i * step;
   const pt = (i, r) => [Math.cos(ang(i)) * r, Math.sin(ang(i)) * r];
@@ -451,6 +451,14 @@ function radarSVG(areas, { mini = false, e = 1 } = {}) {
     s += `<polygon class="ref" points="${areas.map((_, i) => pt(i, R * 0.6).map(f).join(',')).join(' ')}"/>`;
     const [rx, ry] = pt(1, R * 0.6);
     s += `<text class="ref-lbl" x="${f(rx + 8)}" y="${f(ry - 6)}">Gestionado</text>`;
+  }
+  // barrido tipo radar (solo en la portada)
+  if (barrido) {
+    const a0 = -Math.PI / 2, a1 = a0 + Math.PI / 3.2;
+    s += `<defs><linearGradient id="rdSweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d7f24a" stop-opacity="0"/><stop offset="1" stop-color="#d7f24a" stop-opacity=".25"/></linearGradient></defs>
+      <g class="sweep"><path d="M0 0 L${f(Math.cos(a0) * R)} ${f(Math.sin(a0) * R)} A${R} ${R} 0 0 1 ${f(Math.cos(a1) * R)} ${f(Math.sin(a1) * R)} Z" fill="url(#rdSweep)"/>
+      <line x1="0" y1="0" x2="${f(Math.cos(a1) * R)}" y2="${f(Math.sin(a1) * R)}" stroke="#d7f24a" stroke-opacity=".5" stroke-width="1.2"/>
+      <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="7s" begin="2s" repeatCount="indefinite"/></g>`;
   }
   // forma
   const pts = areas.map((a, i) => pt(i, R * Math.max(a.score, 3) / 100));
