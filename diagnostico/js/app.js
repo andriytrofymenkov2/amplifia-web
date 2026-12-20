@@ -144,7 +144,7 @@ function vIntro(el) {
       </div>
       <figure class="intro-preview" aria-hidden="true">
         ${radarSVG(muestra, { mini: true, barrido: true })}
-        <figcaption>Así se ve tu resultado</figcaption>
+        <figcaption>Así se ve tu resultado: el nivel de tu empresa en cada una de las 12 áreas</figcaption>
       </figure>
     </div>
     <div class="intro-stats">
@@ -463,7 +463,29 @@ function radarSVG(areas, { mini = false, e = 1, barrido = false } = {}) {
   // forma
   const pts = areas.map((a, i) => pt(i, R * Math.max(a.score, 3) / 100));
   s += `<polygon class="shape" points="${pts.map(p => p.map(f).join(',')).join(' ')}"/>`;
-  if (mini) pts.forEach((p, i) => { s += `<circle class="dot" style="--i:${i}" cx="${f(p[0])}" cy="${f(p[1])}" r="4.5"/>`; });
+  // boyas: cada punto se ilumina cuando el barrido pasa por encima
+  if (barrido) pts.forEach((p, i) => {
+    const giro = ((((i * 360 / n) - 180 / 3.2) % 360) + 360) % 360;   // grados que gira el borde hasta tocar el punto
+    const t = (2 + 7 * giro / 360).toFixed(2);
+    const anim = (attr, vals) => `<animate attributeName="${attr}" values="${vals}" keyTimes="0;.04;.35;1" dur="7s" begin="${t}s" repeatCount="indefinite"/>`;
+    s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="4.5" fill="#d7f24a" opacity="0">${anim('opacity', '0;.75;0;0')}${anim('r', '4.5;7;18;18')}</circle>`;
+  });
+  if (mini) pts.forEach((p, i) => {
+    let boya = '';
+    if (barrido) {
+      const giro = ((((i * 360 / n) - 180 / 3.2) % 360) + 360) % 360, t = (2 + 7 * giro / 360).toFixed(2);
+      boya = `<animate attributeName="r" values="4.5;7;4.5;4.5" keyTimes="0;.04;.3;1" dur="7s" begin="${t}s" repeatCount="indefinite"/><animate attributeName="fill" values="#d7f24a;#f7ffd0;#d7f24a;#d7f24a" keyTimes="0;.04;.3;1" dur="7s" begin="${t}s" repeatCount="indefinite"/>`;
+    }
+    s += `<circle class="dot" style="--i:${i}" cx="${f(p[0])}" cy="${f(p[1])}" r="4.5">${boya}</circle>`;
+  });
+  // nombres de las 12 áreas en la portada
+  if (barrido) A.areas.forEach((a, i) => {
+    const [x, y] = pt(i, R + 26), cos = Math.cos(ang(i)), sin = Math.sin(ang(i));
+    const anchor = Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end';
+    const lines = partir(a.corto), lh = 21;
+    const y0 = y + (sin > 0.5 ? 14 : sin < -0.5 ? -6 - (lines.length - 1) * lh : -((lines.length - 1) * lh) / 2 + 6);
+    s += `<text class="lbl-intro" text-anchor="${anchor}">` + lines.map((l, k) => `<tspan x="${f(x)}" y="${f(y0 + k * lh)}">${esc(l)}</tspan>`).join('') + `</text>`;
+  });
   if (!mini) {
     pts.forEach((p, i) => { s += `<circle class="pt" cx="${f(p[0])}" cy="${f(p[1])}" r="5" fill="${A.pilares[areas[i].pilar].color}"/>`; });
     areas.forEach((a, i) => {
@@ -478,7 +500,7 @@ function radarSVG(areas, { mini = false, e = 1, barrido = false } = {}) {
         `<tspan class="val" style="font-size:${11.5 * e}px" x="${f(x)}" y="${f(y0 + lines.length * LH + 4 * e)}">${a.score}</tspan></text>`;
     });
   }
-  const vb = mini ? '-205 -205 410 410' : e > 1 ? '-350 -300 700 600' : '-330 -268 660 540';
+  const vb = barrido ? '-330 -258 660 516' : mini ? '-205 -205 410 410' : e > 1 ? '-350 -300 700 600' : '-330 -268 660 540';
   return `<svg class="radar${mini ? ' mini' : ''}" viewBox="${vb}" role="img" aria-label="Mapa radar de madurez por área">${s}</svg>`;
 }
 function partir(t) {
