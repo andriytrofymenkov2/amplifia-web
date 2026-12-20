@@ -694,7 +694,7 @@ async function enviar(honeypot) {
   };
   /* imagen de la ficha (mapa radar + índice + FODA) para el correo de Amplifia; si falla, se manda igual sin imagen */
   try {
-    const c = await fichaCanvas({ silencioso: true, escala: 1.4 });
+    const c = await fichaCanvas({ silencioso: true, escala: 2, solo: '.row > div:first-child' });
     const url = c.toDataURL('image/jpeg', 0.82);
     if (url.length < 1400000) payload.mapa = url;
   } catch (e) {}
@@ -735,13 +735,13 @@ function fichaHTML() {
     <div class="foda">${fodaQ('F', 'Fortalezas', R.foda.F)}${fodaQ('D', 'Debilidades', R.foda.D)}${fodaQ('O', 'Oportunidades', R.foda.O.slice(0, 3))}${fodaQ('A', 'Amenazas', R.foda.A.slice(0, 3))}</div>
     <div class="ff"><span>Agendá tu devolución gratuita: WhatsApp +54 9 11 3327-8023 · grupoamplifia.com</span><b>Procesos · IA · Personas</b></div>`;
 }
-async function fichaCanvas({ silencioso = false, escala = 2 } = {}) {
+async function fichaCanvas({ silencioso = false, escala = 2, solo = '' } = {}) {
   if (!silencioso) toast('Generando…');
   await loadScript('https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js');
   const f = document.getElementById('ficha');
   f.innerHTML = fichaHTML();
   await document.fonts.ready;
-  return window.html2canvas(f, { scale: escala, backgroundColor: '#efece5', useCORS: true, logging: false });
+  return window.html2canvas((solo && f.querySelector(solo)) || f, { scale: escala, backgroundColor: solo ? '#ffffff' : '#efece5', useCORS: true, logging: false });
 }
 const nombreArchivo = ext => `Diagnostico-Amplifia-${(S.lead.empresa || 'empresa').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '')}.${ext}`;
 async function descargarPDF() {
