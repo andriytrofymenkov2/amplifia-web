@@ -144,7 +144,7 @@ function vIntro(el) {
       </div>
       <figure class="intro-preview" aria-hidden="true">
         ${radarSVG(muestra, { mini: true, barrido: true })}
-        <figcaption>Así se ve tu resultado: el nivel de tu empresa en cada una de las 12 áreas</figcaption>
+        <figcaption><b>Así se ve tu resultado</b><span>El nivel de tu empresa en cada una de las 12 áreas</span></figcaption>
       </figure>
     </div>
     <div class="intro-stats">

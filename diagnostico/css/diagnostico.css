@@ -413,3 +413,5 @@ textarea { min-height: 110px; resize: vertical; }
 @media (prefers-reduced-motion: reduce) { .radar .sweep { display: none; } }
 .radar .lbl-intro { font-family: var(--sans); font-size: 19px; font-weight: 500; fill: rgba(239,236,229,.62); }
 .first .radar .lbl-intro { animation: fade .6s ease 1.2s both; }
+.intro-preview figcaption b { display: block; font-weight: 600; color: rgba(239,236,229,.75); }
+.intro-preview figcaption span { display: block; margin-top: 3px; white-space: nowrap; }
