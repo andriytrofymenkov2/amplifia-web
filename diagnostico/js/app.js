@@ -480,11 +480,12 @@ function radarSVG(areas, { mini = false, e = 1, barrido = false } = {}) {
   });
   // nombres de las 12 áreas en la portada
   if (barrido) A.areas.forEach((a, i) => {
-    const [x, y] = pt(i, R + 26), cos = Math.cos(ang(i)), sin = Math.sin(ang(i));
-    const anchor = Math.abs(cos) < 0.2 ? 'middle' : cos > 0 ? 'start' : 'end';
-    const lines = partir(a.corto), lh = 21;
-    const y0 = y + (sin > 0.5 ? 14 : sin < -0.5 ? -6 - (lines.length - 1) * lh : -((lines.length - 1) * lh) / 2 + 6);
-    s += `<text class="lbl-intro" text-anchor="${anchor}">` + lines.map((l, k) => `<tspan x="${f(x)}" y="${f(y0 + k * lh)}">${esc(l)}</tspan>`).join('') + `</text>`;
+    // cada nombre centrado sobre sí mismo (las dos líneas alineadas al medio) y corrido hacia afuera según su ancho
+    const cos = Math.cos(ang(i)), sin = Math.sin(ang(i));
+    const lines = partir(a.corto), lh = 21, w = Math.max(...lines.map(l => l.length)) * 10.4;
+    const x = cos * (R + 20) + cos * w / 2, yc = sin * (R + 20) + sin * (lines.length * lh) / 2 + 6;
+    const y0 = yc - ((lines.length - 1) * lh) / 2;
+    s += `<text class="lbl-intro" text-anchor="middle">` + lines.map((l, k) => `<tspan x="${f(x)}" y="${f(y0 + k * lh)}">${esc(l)}</tspan>`).join('') + `</text>`;
   });
   if (!mini) {
     pts.forEach((p, i) => { s += `<circle class="pt" cx="${f(p[0])}" cy="${f(p[1])}" r="5" fill="${A.pilares[areas[i].pilar].color}"/>`; });
@@ -500,7 +501,7 @@ function radarSVG(areas, { mini = false, e = 1, barrido = false } = {}) {
         `<tspan class="val" style="font-size:${11.5 * e}px" x="${f(x)}" y="${f(y0 + lines.length * LH + 4 * e)}">${a.score}</tspan></text>`;
     });
   }
-  const vb = barrido ? '-330 -258 660 516' : mini ? '-205 -205 410 410' : e > 1 ? '-350 -300 700 600' : '-330 -268 660 540';
+  const vb = barrido ? '-330 -262 660 524' : mini ? '-205 -205 410 410' : e > 1 ? '-350 -300 700 600' : '-330 -268 660 540';
   return `<svg class="radar${mini ? ' mini' : ''}" viewBox="${vb}" role="img" aria-label="Mapa radar de madurez por área">${s}</svg>`;
 }
 function partir(t) {
