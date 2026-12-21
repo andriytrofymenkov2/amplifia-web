@@ -126,6 +126,7 @@ function vIntro(el) {
   el.classList.add('intro');
   const muestra = [62, 48, 70, 35, 55, 40, 66, 30, 25, 58, 72, 45].map((score, i) => ({ score, pilar: A.areas[i].pilar }));
   el.innerHTML = `
+    <div class="intro-bg" aria-hidden="true"><img class="ib-a" src="img/equipo-andriy.webp" alt=""><img class="ib-c" src="img/equipo-christian.webp" alt=""></div>
     <div class="intro-grid">
       <div>
         <div class="kicker">Metodología 4D <span>Primera etapa: el diagnóstico</span></div>
@@ -140,6 +141,10 @@ function vIntro(el) {
                <button class="link" data-reset>Empezar de nuevo</button>`
             : `<button class="btn lime big" data-start>Empezar el diagnóstico <span class="arr">→</span></button>
                <span class="cta-note">Gratis y sin compromiso</span>`}
+        </div>
+        <div class="firma">
+          <span class="firma-fotos"><img src="img/avatar-andriy.webp" alt="Andriy"><img src="img/avatar-christian.webp" alt="Christian"></span>
+          <span><b>Andriy y Christian</b>Grupo Amplifia · leemos cada diagnóstico personalmente</span>
         </div>
       </div>
       <figure class="intro-preview" aria-hidden="true">
