@@ -2454,3 +2454,5 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.prob-head .tiny:first
 
 @media (min-width:861px){#problema .sg-halo,#problema .sg-ic{will-change:transform}}
 .hero-tag { font-style: normal; }
+.rm-head .tiny .rm-brand { white-space: nowrap; }
+@media (max-width: 480px) { section#metodologia .rm-head .tiny.tiny, section .rm-head .tiny.tiny.tiny { font-size: 12.5px !important; letter-spacing: .1em !important; gap: 8px !important; } }

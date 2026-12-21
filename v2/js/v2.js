@@ -360,7 +360,7 @@
   (function () {
     var log = $("#acLog"), form = $("#acForm"), inp = $("#acIn"), sugg = $("#acSugg"), hist = [], busy = false;
     var FB = [
-      [/cuest|precio|valor|costo|tarifa|presupuesto|inversi/, "El alcance y la inversión los define el equipo de Amplifia en una conversación posterior; no puedo adelantarlos. Si quieres, puedes escribirnos por WhatsApp al +54 9 11 3327-8023 o al +54 9 2966 69-2544."],
+      [/cuest|precio|valor|costo|tarifa|presupuesto|inversi/, "El alcance y la inversión los define el equipo de Grupo Amplifia en una conversación posterior; no puedo adelantarlos. Si quieres, puedes escribirnos por WhatsApp al +54 9 11 3327-8023 o al +54 9 2966 69-2544."],
       [/empie|empez|primer|diagn|dura|plazo|tiempo|trabaj|metod/, "Recomendamos comenzar por un diagnóstico: relevamos datos y conversamos con líderes y equipos para entender cómo funciona hoy tu organización. Los detalles y plazos los define el equipo en una primera conversación."],
       [/contact|whats|mail|agend|reuni|hablar/, "Puedes escribirnos por WhatsApp al +54 9 11 3327-8023 o al +54 9 2966 69-2544, al correo grupoamplifia@gmail.com, o completar el formulario de la sección Contacto."],
       [/ia\b|inteligencia|artificial|automat|dato/, "La inteligencia artificial es una de nuestras seis capacidades: la integramos en decisiones reales, automatizamos tareas y armamos tableros con datos. Primero comprendemos tu organización y luego incorporamos tecnología donde aporta valor."],
@@ -379,7 +379,7 @@
         .then(function (d) { done(d.reply || fallback(q)); })
         .catch(function () { done(fallback(q)); });
     }
-    add("bot", "Hola, soy Ampli, el agente de inteligencia artificial de Amplifia. Cuéntame qué desafío enfrenta tu organización y te indico cómo podemos acompañarla.");
+    add("bot", "Hola, soy Ampli, el agente de inteligencia artificial de Grupo Amplifia. Cuéntame qué desafío enfrenta tu organización y te indico cómo podemos acompañarla.");
     form.addEventListener("submit", function (e) { e.preventDefault(); ask(inp.value); });
     sugg.addEventListener("click", function (e) { if (e.target.tagName === "BUTTON") ask(e.target.textContent); });
     ampliBtn.addEventListener("click", function () { if (!phone) setTimeout(function () { if (ampli.classList.contains("is-open")) inp.focus({ preventScroll: true }); }, 350); });
@@ -1070,7 +1070,7 @@
   });
   $("#cfMail").addEventListener("click", function () {
     var v = values(); if (!valid(v)) return;
-    window.location.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Diagnóstico Amplifia") + "&body=" + encodeURIComponent(message(v));
+    window.location.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Diagnóstico Grupo Amplifia") + "&body=" + encodeURIComponent(message(v));
     note.classList.remove("is-error"); note.textContent = "Se abrió tu correo con el mensaje listo.";
   });
 

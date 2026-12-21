@@ -791,7 +791,7 @@ async function fichaCanvas({ silencioso = false, escala = 2, solo = '' } = {}) {
   await document.fonts.ready;
   return window.html2canvas((solo && f.querySelector(solo)) || f, { scale: escala, backgroundColor: solo ? '#ffffff' : '#efece5', useCORS: true, logging: false });
 }
-const nombreArchivo = ext => `Diagnostico-Amplifia-${(S.lead.empresa || 'empresa').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '')}.${ext}`;
+const nombreArchivo = ext => `Informe-Diagnostico-360-${(S.lead.empresa || 'empresa').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '')}.${ext}`;
 async function descargarPDF() {
   try {
     const [canvas] = await Promise.all([fichaCanvas(), loadScript('https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js')]);
