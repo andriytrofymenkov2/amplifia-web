@@ -128,9 +128,9 @@ function vIntro(el) {
   el.innerHTML = `
     <div class="intro-grid">
       <div>
-        <div class="kicker">Metodología 4D <span>Primera etapa: el diagnóstico de tu empresa</span></div>
+        <div class="kicker">Metodología 4D <span>Primera etapa: el diagnóstico</span></div>
         <h1 class="reveal"><span class="ln"><span>¿Dónde está parada</span></span><span class="ln"><span>tu <em>empresa</em>?</span></span></h1>
-        <p class="lead">Una primera mirada a tu empresa: tus procesos, tu información y tu equipo. Al terminar ves dónde estás fuerte, dónde hay oportunidades de mejora y por dónde conviene empezar.</p>
+        <p class="lead">Una primera mirada a tus procesos, tu información y tu equipo. Al terminar ves dónde estás fuerte, dónde hay oportunidades de mejora y por dónde conviene empezar.</p>
         <div class="intro-actions">
           ${S.done && S.res
             ? `<button class="btn lime big" data-nuevo>Empezar un diagnóstico nuevo <span class="arr">→</span></button>
@@ -144,7 +144,7 @@ function vIntro(el) {
       </div>
       <figure class="intro-preview" aria-hidden="true">
         ${radarSVG(muestra, { mini: true, barrido: true })}
-        <figcaption><b>Así se ve tu resultado</b><span>El nivel de tu empresa en cada una de las 12 áreas</span></figcaption>
+        <figcaption><b>Así se ve tu resultado</b><span>Tu nivel en cada una de las 12 áreas</span></figcaption>
       </figure>
     </div>
     <div class="intro-stats">
