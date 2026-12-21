@@ -134,7 +134,7 @@ ${lista}`;
   root.className = "asst";
   root.innerHTML = `
     <div class="asst-tip" id="asstTip"><button aria-label="Cerrar">×</button>¿Te ayudo a encontrar tu próximo auto?</div>
-    <button class="asst-fab" id="asstFab" aria-label="Abrir asesor virtual">${SPARK}<span>Asesor Amplifia</span></button>
+    <button class="asst-fab" id="asstFab" aria-label="Abrir asesor virtual">${SPARK}<span>Asesor Grupo Amplifia</span></button>
     <section class="asst-panel" id="asstPanel" aria-label="Asesor virtual Grupo Amplifia" aria-hidden="true">
       <header class="asst-h">
         <div class="asst-av">${SPARK}</div>
