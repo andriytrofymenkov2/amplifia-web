@@ -710,7 +710,7 @@ function resumenTexto() {
     `${p.procesos.nombre}: ${R.pilares.procesos} · ${p.ia.nombre}: ${R.pilares.ia} · ${p.personas.nombre}: ${R.pilares.personas}`;
 }
 function waAmplifia() {
-  const t = `Hola Amplifia, soy ${S.lead.nombre} de ${S.lead.empresa}. Hice el Diagnóstico 360 (índice ${S.res.general}/100, ${S.res.nivel}) y me gustaría agendar la devolución.`;
+  const t = `Hola Grupo Amplifia, soy ${S.lead.nombre} de ${S.lead.empresa}. Hice el Diagnóstico 360 (índice ${S.res.general}/100, ${S.res.nivel}) y me gustaría agendar la devolución.`;
   return `https://wa.me/${A.contacto.whatsapp}?text=${encodeURIComponent(t)}`;
 }
 function waCompartir() { return `https://wa.me/?text=${encodeURIComponent(resumenTexto() + '\n\nHacé el tuyo gratis: ' + CFG.urlPublica)}`; }
