@@ -95,6 +95,7 @@ function render() {
   const s = steps[S.idx];
   const dark = ['intro', 'area', 'ctxIntro', 'calc'].includes(s.t);
   document.body.classList.toggle('dark', dark);
+  document.body.classList.toggle('en-intro', s.t === 'intro');
   updateTop(s);
   const fn = { intro: vIntro, perfil: vPerfil, area: vArea, q: vPregunta, ctxIntro: vCtxIntro, ctx: vCtx, dolores: vDolores, contacto: vContacto, calc: vCalc, res: vResultado }[s.t];
   $app.innerHTML = '';
