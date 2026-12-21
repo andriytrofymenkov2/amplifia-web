@@ -149,7 +149,7 @@ function vIntro(el) {
       </div>
       <figure class="intro-preview" aria-hidden="true">
         ${radarSVG(muestra, { mini: true, barrido: true })}
-        <figcaption><b>Así se ve tu resultado</b><span>Tu nivel en cada una de las 12 áreas</span></figcaption>
+        <figcaption><b>Así se ve tu resultado</b><span>Tu nivel en cada una de las 12 áreas</span><span class="leyenda"><span><i style="background:#d7f24a"></i>Procesos</span><span><i style="background:#b08cff"></i>IA y datos</span><span><i style="background:#ffa45c"></i>Personas</span></span></figcaption>
       </figure>
     </div>
     <div class="intro-stats">
@@ -467,21 +467,33 @@ function radarSVG(areas, { mini = false, e = 1, barrido = false } = {}) {
   }
   // forma
   const pts = areas.map((a, i) => pt(i, R * Math.max(a.score, 3) / 100));
-  s += `<polygon class="shape" points="${pts.map(p => p.map(f).join(',')).join(' ')}"/>`;
+  if (barrido) {
+    // figura tallada tipo cristal: un gajo por área, cada uno con su luz, y degradé lima → violeta
+    s += `<defs><linearGradient id="rdGem" gradientUnits="userSpaceOnUse" x1="${-R * .6}" y1="${-R * .6}" x2="${R * .6}" y2="${R * .6}"><stop offset="0" stop-color="#e6ff5c"/><stop offset=".5" stop-color="#5fd6a4"/><stop offset="1" stop-color="#8f5bff"/></linearGradient></defs><g class="shape gem">`;
+    pts.forEach((p, i) => {
+      const q = pts[(i + 1) % n], mid = ang(i) + step / 2;
+      const luz = 0.5 + 0.5 * Math.cos(mid - (-Math.PI * 0.75));   // luz desde arriba a la izquierda
+      const op = (0.14 + 0.66 * luz).toFixed(2);
+      s += `<path d="M0 0 L${f(p[0])} ${f(p[1])} L${f(q[0])} ${f(q[1])} Z" fill="url(#rdGem)" fill-opacity="${op}" stroke="rgba(255,255,255,.14)" stroke-width=".8"/>`;
+    });
+    s += `<polygon points="${pts.map(p => p.map(f).join(',')).join(' ')}" fill="none"/></g>`;
+  } else s += `<polygon class="shape" points="${pts.map(p => p.map(f).join(',')).join(' ')}"/>`;
+  // colores de pilar aclarados para fondo oscuro
+  const PC = { procesos: '#d7f24a', ia: '#b08cff', personas: '#ffa45c' }, pc = i => PC[A.areas[i].pilar] || '#d7f24a';
   // boyas: cada punto se ilumina cuando el barrido pasa por encima
   if (barrido) pts.forEach((p, i) => {
     const giro = ((((i * 360 / n) - 180 / 3.2) % 360) + 360) % 360;   // grados que gira el borde hasta tocar el punto
     const t = (2 + 7 * giro / 360).toFixed(2);
     const anim = (attr, vals) => `<animate attributeName="${attr}" values="${vals}" keyTimes="0;.04;.35;1" dur="7s" begin="${t}s" repeatCount="indefinite"/>`;
-    s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="4.5" fill="#d7f24a" opacity="0">${anim('opacity', '0;.75;0;0')}${anim('r', '4.5;7;18;18')}</circle>`;
+    s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="4.5" fill="${pc(i)}" opacity="0">${anim('opacity', '0;.75;0;0')}${anim('r', '4.5;7;18;18')}</circle>`;
   });
   if (mini) pts.forEach((p, i) => {
     let boya = '';
     if (barrido) {
       const giro = ((((i * 360 / n) - 180 / 3.2) % 360) + 360) % 360, t = (2 + 7 * giro / 360).toFixed(2);
-      boya = `<animate attributeName="r" values="4.5;7;4.5;4.5" keyTimes="0;.04;.3;1" dur="7s" begin="${t}s" repeatCount="indefinite"/><animate attributeName="fill" values="#d7f24a;#f7ffd0;#d7f24a;#d7f24a" keyTimes="0;.04;.3;1" dur="7s" begin="${t}s" repeatCount="indefinite"/>`;
+      boya = `<animate attributeName="r" values="4.5;7;4.5;4.5" keyTimes="0;.04;.3;1" dur="7s" begin="${t}s" repeatCount="indefinite"/><animate attributeName="fill" values="${pc(i)};#ffffff;${pc(i)};${pc(i)}" keyTimes="0;.04;.3;1" dur="7s" begin="${t}s" repeatCount="indefinite"/>`;
     }
-    s += `<circle class="dot" style="--i:${i}" cx="${f(p[0])}" cy="${f(p[1])}" r="4.5">${boya}</circle>`;
+    s += `<circle class="dot" style="--i:${i}${barrido ? ';fill:' + pc(i) : ''}" cx="${f(p[0])}" cy="${f(p[1])}" r="4.5">${boya}</circle>`;
   });
   // nombres de las 12 áreas en la portada
   if (barrido) A.areas.forEach((a, i) => {
@@ -490,7 +502,7 @@ function radarSVG(areas, { mini = false, e = 1, barrido = false } = {}) {
     const lines = partir(a.corto), lh = 21, w = Math.max(...lines.map(l => l.length)) * 10.4;
     const x = cos * (R + 20) + cos * w / 2, yc = sin * (R + 20) + sin * (lines.length * lh) / 2 + 6;
     const y0 = yc - ((lines.length - 1) * lh) / 2;
-    s += `<text class="lbl-intro" text-anchor="middle">` + lines.map((l, k) => `<tspan x="${f(x)}" y="${f(y0 + k * lh)}">${esc(l)}</tspan>`).join('') + `</text>`;
+    s += `<text class="lbl-intro" text-anchor="middle" style="fill:${pc(i)}">` + lines.map((l, k) => `<tspan x="${f(x)}" y="${f(y0 + k * lh)}">${esc(l)}</tspan>`).join('') + `</text>`;
   });
   if (!mini) {
     pts.forEach((p, i) => { s += `<circle class="pt" cx="${f(p[0])}" cy="${f(p[1])}" r="5" fill="${A.pilares[areas[i].pilar].color}"/>`; });
