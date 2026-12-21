@@ -129,7 +129,6 @@ function vIntro(el) {
     <div class="intro-bg" aria-hidden="true"><img class="ib-a" src="img/equipo-andriy.webp" alt=""><img class="ib-c" src="img/equipo-christian.webp" alt=""></div>
     <div class="intro-grid">
       <div>
-        <div class="kicker">Metodología 4D <span>Primera etapa: el diagnóstico</span></div>
         <h1 class="reveal"><span class="ln"><span>¿Dónde está parada</span></span><span class="ln"><span>tu <em>empresa</em>?</span></span></h1>
         <p class="lead">Una primera mirada a tus procesos, tu información y tu equipo. Al terminar ves dónde estás fuerte, dónde hay oportunidades de mejora y por dónde conviene empezar.</p>
         <div class="intro-actions">
