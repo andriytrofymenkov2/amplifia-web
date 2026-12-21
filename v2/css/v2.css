@@ -2453,3 +2453,4 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.prob-head .tiny:first
 
 
 @media (min-width:861px){#problema .sg-halo,#problema .sg-ic{will-change:transform}}
+.hero-tag { font-style: normal; }
