@@ -1,4 +1,4 @@
-/* Configuración del Diagnóstico Amplifia 360
+/* Configuración del Diagnóstico Grupo Amplifia 360
    - endpoint: URL de la Edge Function de Supabase que guarda el diagnóstico y manda los emails.
      Ej: 'https://XXXXXXXX.supabase.co/functions/v1/diagnostico'
      Si queda vacío, el diagnóstico funciona igual pero NO se guarda ni se envía nada (modo prueba).

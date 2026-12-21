@@ -1509,7 +1509,7 @@
       document.getElementById("cfMail").addEventListener("click", function () {
         var v = values();
         if (!valid(v)) return;
-        window.location.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Diagnóstico Amplifia") + "&body=" + encodeURIComponent(message(v));
+        window.location.href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent("Diagnóstico Grupo Amplifia") + "&body=" + encodeURIComponent(message(v));
         note.classList.remove("is-error");
         note.textContent = "Se abrió tu correo con el mensaje listo.";
       });

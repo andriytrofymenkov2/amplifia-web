@@ -1,5 +1,5 @@
 /* =========================================================================
-   Diagnóstico Amplifia 360 — Banco de preguntas y reglas
+   Diagnóstico Grupo Amplifia 360 — Banco de preguntas y reglas
    -------------------------------------------------------------------------
    Para editar preguntas no hace falta tocar app.js.
    - Preguntas tipo "escala": 5 opciones ordenadas de PEOR (0 pts) a MEJOR (4 pts).

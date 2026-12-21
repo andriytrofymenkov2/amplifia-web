@@ -1,5 +1,5 @@
 /* =========================================================================
-   Diagnóstico Amplifia 360 — motor de la aplicación
+   Diagnóstico Grupo Amplifia 360 — motor de la aplicación
    ========================================================================= */
 (() => {
 'use strict';
@@ -706,7 +706,7 @@ function estadoEnvio() {
 function resumenTexto() {
   const R = S.res;
   const p = A.pilares;
-  return `Hice el Diagnóstico Amplifia 360 de ${S.lead.empresa}: índice de madurez ${R.general}/100 (${R.nivel}).\n` +
+  return `Hice el Diagnóstico Grupo Amplifia 360 de ${S.lead.empresa}: índice de madurez ${R.general}/100 (${R.nivel}).\n` +
     `${p.procesos.nombre}: ${R.pilares.procesos} · ${p.ia.nombre}: ${R.pilares.ia} · ${p.personas.nombre}: ${R.pilares.personas}`;
 }
 function waAmplifia() {
@@ -715,7 +715,7 @@ function waAmplifia() {
 }
 function waCompartir() { return `https://wa.me/?text=${encodeURIComponent(resumenTexto() + '\n\nHacé el tuyo gratis: ' + CFG.urlPublica)}`; }
 function mailCompartir() {
-  return `mailto:?subject=${encodeURIComponent('Diagnóstico Amplifia 360 · ' + S.lead.empresa)}&body=${encodeURIComponent(resumenTexto() + '\n\nTe adjunto el PDF.\n\nHacé el tuyo: ' + CFG.urlPublica)}`;
+  return `mailto:?subject=${encodeURIComponent('Diagnóstico Grupo Amplifia 360 · ' + S.lead.empresa)}&body=${encodeURIComponent(resumenTexto() + '\n\nTe adjunto el PDF.\n\nHacé el tuyo: ' + CFG.urlPublica)}`;
 }
 
 /* ------------------------------------------------------- envío al servidor */
@@ -766,7 +766,7 @@ function fichaHTML() {
   return `
     <div class="fh">
       ${window.AMPLIFIA_LOGO}
-      <small>Diagnóstico Amplifia 360<br>${fecha}</small>
+      <small>Diagnóstico Grupo Amplifia 360<br>${fecha}</small>
     </div>
     <h1>Mapa de madurez</h1>
     <div class="emp"><b style="color:var(--ink)">${esc(S.lead.empresa)}</b> · ${esc(S.perfil.rubro || '')}${S.perfil.empleados ? ' · ' + esc(S.perfil.empleados) + ' personas' : ''}</div>
@@ -824,7 +824,7 @@ async function compartir() {
   try {
     const b = await pngBlob();
     const file = new File([b], nombreArchivo('png'), { type: 'image/png' });
-    const data = { title: 'Diagnóstico Amplifia 360', text: resumenTexto() + '\n\nHacé el tuyo: ' + CFG.urlPublica, files: [file] };
+    const data = { title: 'Diagnóstico Grupo Amplifia 360', text: resumenTexto() + '\n\nHacé el tuyo: ' + CFG.urlPublica, files: [file] };
     if (navigator.canShare && navigator.canShare(data)) { await navigator.share(data); return; }
     if (navigator.share) { delete data.files; await navigator.share(data); return; }
   } catch (e) { if (e && e.name === 'AbortError') return; }
