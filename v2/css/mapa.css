@@ -26,3 +26,5 @@
 }
 /* el globo de Ampli no tapa el mapa de ejemplo */
 .en-mapa .ampli-bubble, .en-mapa .ampli-hint { opacity: 0 !important; }
+/* con una ficha de trabajo abierta, el mapa no la tapa */
+.ficha-abierta .dx { z-index: 0; }
