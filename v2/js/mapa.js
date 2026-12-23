@@ -1,0 +1,49 @@
+(function () {
+  "use strict";
+  /* mapa de ejemplo: mismas 12 áreas del diagnóstico real */
+  var svg = document.getElementById("dxRadar"), N = 12, R = 190, quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var areas = ["Estrategia", "Procesos", "Calidad", "Comercial", "Compras|y stock", "Finanzas", "Seguridad|e higiene", "Datos e|indicadores", "Sistemas|e IA", "Liderazgo", "Equipos|y clima", "Talento"];
+  var perfiles = [[62, 44, 58, 82, 38, 66, 55, 26, 32, 74, 80, 60], [80, 72, 64, 40, 70, 84, 76, 58, 46, 38, 44, 34], [46, 34, 50, 74, 62, 40, 60, 48, 78, 68, 56, 72]];
+  var pt = function (i, r) { var a = i / N * Math.PI * 2 - Math.PI / 2; return [Math.cos(a) * r, Math.sin(a) * r]; };
+  var poli = function (r) { return areas.map(function (_, i) { return pt(i, typeof r === "number" ? r : r[i] / 100 * R).map(function (v) { return v.toFixed(1); }).join(","); }).join(" "); };
+  /* igual que en el reel: el haz da una vuelta, enciende cada área, llena la figura y el contador sube hasta 12 */
+  var cuenta = document.getElementById("dxCuenta"), G = 360 / N, VUELTA = 4.6, QUIETO = 4.2, SALE = .5;
+  var s = '<defs><radialGradient id="dxG" gradientUnits="userSpaceOnUse" r="' + R + '"><stop offset="0" stop-color="#d7f24a" stop-opacity=".78"/><stop offset="1" stop-color="#d7f24a" stop-opacity=".46"/></radialGradient></defs>';
+  s += [.25, .5, .75].map(function (k) { return '<circle class="g" r="' + R * k + '"/>'; }).join("");
+  areas.forEach(function (n, i) {
+    var p = pt(i, R), q = pt(i, R + 22), c = Math.cos(i / N * Math.PI * 2 - Math.PI / 2), l = n.split("|"), an = c > .2 ? "start" : c < -.2 ? "end" : "middle";
+    s += '<line class="e" x2="' + p[0] + '" y2="' + p[1] + '"/><text text-anchor="' + an + '" x="' + q[0] + '" y="' + (q[1] + 5 - (l.length - 1) * 9) + '">' + l.map(function (t, k) { return '<tspan x="' + q[0] + '"' + (k ? ' dy="1.15em"' : "") + ">" + t + "</tspan>"; }).join("") + "</text>";
+  });
+  var cuna = ""; for (var w = 0; w < 18; w++) { var a0 = (-90 - w * 1.8) * Math.PI / 180, a1 = (-90 - (w + 1) * 1.8 - .1) * Math.PI / 180; cuna += '<path d="M0 0L' + Math.cos(a0) * R + " " + Math.sin(a0) * R + "A" + R + " " + R + " 0 0 0 " + Math.cos(a1) * R + " " + Math.sin(a1) * R + 'Z" fill-opacity="' + (.52 * Math.pow(1 - w / 18, 1.6)).toFixed(3) + '"/>'; }
+  svg.innerHTML = s + '<g class="fig"><path class="f"/></g><g class="haz">' + cuna + '<line y2="-' + R + '"/></g><circle class="aro" r="' + R + '"/>' + areas.map(function () { return '<circle class="onda" r="0"/><circle class="pto" r="0"/>'; }).join("");
+  var fig = svg.querySelector(".f"), haz = svg.querySelector(".haz"), pts = svg.querySelectorAll(".pto"), ondas = svg.querySelectorAll(".onda"), txt = svg.querySelectorAll("text"), num = -1;
+  /* g = grados que ya recorrió el haz */
+  function pinta(v, g, gir) {
+    var d = "M0 0", k = Math.min(N, Math.floor(g / G) + 1), i, p, q, f;
+    for (i = 0; i < k; i++) { p = pt(i, v[i] / 100 * R); d += "L" + p[0].toFixed(1) + " " + p[1].toFixed(1); }
+    if (g >= 360) d = d.replace("M0 0L", "M");
+    else { f = g / G - (k - 1); p = pt(k - 1, v[k - 1] / 100 * R); q = pt(k % N, v[k % N] / 100 * R); d += "L" + (p[0] + (q[0] - p[0]) * f).toFixed(1) + " " + (p[1] + (q[1] - p[1]) * f).toFixed(1); }
+    fig.setAttribute("d", d + "Z");
+    for (i = 0; i < N; i++) {
+      var e = Math.max(0, Math.min(1, (g - i * G) / 26)), on = g >= i * G, cerca = on && gir && g - i * G < 48; p = pt(i, v[i] / 100 * R);
+      pts[i].setAttribute("cx", p[0]); pts[i].setAttribute("cy", p[1]); pts[i].setAttribute("r", on ? 4.5 + 4.5 * Math.sin(Math.min(1, e) * Math.PI) : 0);
+      ondas[i].setAttribute("cx", p[0]); ondas[i].setAttribute("cy", p[1]); ondas[i].setAttribute("r", on ? 5 + e * 20 : 0); ondas[i].style.opacity = on ? 1 - e : 0;
+      txt[i].setAttribute("class", cerca ? "ya" : on ? "vio" : "");
+    }
+    if (k !== num) { num = k; cuenta.innerHTML = "<b>" + k + "</b><span>" + (k === 1 ? "área" : "áreas") + " de<br>tu empresa</span>"; }
+  }
+  var n = 0, t0 = 0, vis = false, raf = 0;
+  function cuadro(t) {
+    raf = 0; if (!vis) return; if (!t0) t0 = t;
+    var u = (t - t0) / 1000, g = Math.min(360, u / VUELTA * 360), fin = u - VUELTA - QUIETO;
+    pinta(perfiles[n], g, u < VUELTA + .3);
+    haz.setAttribute("transform", "rotate(" + g + ")"); haz.style.opacity = u < VUELTA ? Math.min(1, u * 4) : Math.max(0, 1 - (u - VUELTA) * 2.5);
+    svg.style.setProperty("--fig", fin > 0 ? Math.max(0, 1 - fin / SALE) : 1);
+    if (fin > SALE) { n = (n + 1) % perfiles.length; t0 = 0; }
+    raf = requestAnimationFrame(cuadro);
+  }
+  if (quieto) { pinta(perfiles[0], 360); haz.style.opacity = 0; }
+  else { pinta(perfiles[0], 0, true); new IntersectionObserver(function (e) { vis = e[0].isIntersecting; if (vis && !raf) { t0 = 0; raf = requestAnimationFrame(cuadro); } }, { threshold: .35 }).observe(svg); }
+
+  new IntersectionObserver(function (e) { document.body.classList.toggle("en-mapa", e[0].isIntersecting); }, { rootMargin: "-20% 0px -20% 0px" }).observe(document.getElementById("tu-mapa"));
+})();

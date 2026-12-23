@@ -1,0 +1,28 @@
+/* mapa de ejemplo */
+.dx { position: relative; z-index: 4; background: var(--ink); overflow: hidden; }
+.dx-in { min-height: 100svh; display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: clamp(24px, 4vw, 80px); padding: clamp(90px, 12vh, 130px) var(--pad) clamp(50px, 8vh, 90px); }
+.dx-copy { display: grid; gap: clamp(20px, 3.2vh, 34px); justify-items: start; }
+.dx-copy h2 { font-size: clamp(42px, 5vw, 92px); line-height: 1; text-wrap: balance; }
+.dx-copy h2 b { font-weight: 400; color: var(--lime); }
+.dx-copy p { font-size: clamp(17px, 1.3vw, 21px); line-height: 1.5; max-width: 30em; color: rgba(239,236,229,.84); }
+.dx-act { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.dx-map { position: relative; display: grid; justify-items: center; gap: 6px; }
+.dx-map svg { width: 100%; max-height: min(72vh, calc(100vh - 270px)); overflow: visible; }
+.dx-map .g { fill: none; stroke: rgba(239,236,229,.13); } .dx-map .e { stroke: rgba(239,236,229,.09); }
+.dx-map .f { fill: url(#dxG); stroke: rgba(239,236,229,.85); stroke-width: 1.6; stroke-linejoin: round; }
+.dx-map .fig, .dx-map .pto { opacity: var(--fig, 1); }
+.dx-map .aro { fill: none; stroke: var(--lime); stroke-width: 2.4; filter: drop-shadow(0 0 7px rgba(215,242,74,.75)); }
+.dx-map .haz path { fill: var(--lime); } .dx-map .haz line { stroke: #efffa0; stroke-width: 2; }
+.dx-map .pto { fill: #f6ffd0; } .dx-map .onda { fill: none; stroke: var(--lime); stroke-width: 1.6; }
+.dx-map text { fill: rgba(239,236,229,.4); font: 500 14px var(--sans); transition: fill .35s; } .dx-map text.vio { fill: rgba(239,236,229,.86); } .dx-map text.ya { fill: var(--lime); }
+.dx-n { order: -2; display: flex; align-items: center; justify-content: center; gap: 12px; height: 62px; color: var(--paper, #efece5); }
+.dx-n b { font: 400 64px/1 "Instrument Serif", serif; color: var(--lime); min-width: 54px; text-align: right; font-variant-numeric: tabular-nums; } .dx-n span { font: 400 22px/1.05 "Instrument Serif", serif; }
+.dx-ej { order: -1; font-size: 13px; color: rgba(239,236,229,.62); }
+.dx-nota { color: rgba(239,236,229,.86); white-space: nowrap; font-size: clamp(14px, .85vw, 16px); }
+.dx-act .btn { font-weight: 600; white-space: nowrap; font-size: clamp(15px, .95vw, 18px); }
+@media (max-width: 860px) {
+  .dx-in { grid-template-columns: 1fr; min-height: 0; padding-top: 84px; } .dx-copy h2 { font-size: clamp(38px, 11.4vw, 60px); }
+  .dx-map text { font-size: 19px; } .dx-map svg { max-height: none; }
+}
+/* el globo de Ampli no tapa el mapa de ejemplo */
+.en-mapa .ampli-bubble, .en-mapa .ampli-hint { opacity: 0 !important; }
