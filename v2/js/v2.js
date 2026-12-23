@@ -118,13 +118,21 @@
   function feed(trigger, vids, getF) {
     if (reduce) return;
     vids.forEach(function (v) { if (v && activeVids.indexOf(v) < 0) activeVids.push(v); });
-    ScrollTrigger.create({ trigger: trigger, start: "top bottom+=100%", end: "bottom top-=100%", onUpdate: apply, onToggle: apply });
+    /* cerca de la pantalla el video queda listo, pero solo decodifica cuando de verdad se ve */
+    if ("IntersectionObserver" in window) vids.forEach(function (v) {
+      if (!v) return;
+      new IntersectionObserver(function (es) {
+        v._off = !es[es.length - 1].isIntersecting;
+        if (v._off) { if (v._s === "play") vwait(v); } else if (v._s === "wait" && st && st.isActive) apply(st);
+      }, { rootMargin: "20% 0px 20% 0px" }).observe(v.parentNode);
+    });
+    var st = ScrollTrigger.create({ trigger: trigger, start: "top bottom+=100%", end: "bottom top-=100%", onUpdate: apply, onToggle: apply });
     function apply(self) {
       var on = self.isActive, f = getF ? getF() : 0;
       vids.forEach(function (v, i) {
         if (!v) return;
         var d = Math.abs(i - f);
-        if (!on) vfree(v); else if (d < 1) vplay(v); else if (d < 1.7) vwait(v); else vfree(v);
+        if (!on) vfree(v); else if (d < 1 && !v._off) vplay(v); else if (d < 1.7) vwait(v); else vfree(v);
       });
     }
   }
@@ -830,6 +838,12 @@
       var tries = 0;
       (function wait() { if (!scrollingNow || ++tries > 12) fn(); else setTimeout(wait, 120); })();
     }
+    /* cintas y flechas que se mueven solas: en pausa mientras su sección no está cerca de la pantalla */
+    steps.push(function () {
+      if (!("IntersectionObserver" in window)) return;
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target._cintas.forEach(function (t) { t.style.animationPlayState = e.isIntersecting ? "" : "paused"; }); }); }, { rootMargin: "25% 0px 25% 0px" });
+      $$(".tr-track, .fq-track, .hz-next span").forEach(function (t) { var s = t.closest("section"); if (!s) return; if (!s._cintas) { s._cintas = []; io.observe(s); } s._cintas.push(t); });
+    });
     (function run(i) {
       if (i >= steps.length) { whenCalm(function () { ScrollTrigger.refresh(); if (backTo) goBackTo(); }); return; }
       whenCalm(function () {
@@ -1112,7 +1126,8 @@
     if (reduce) { gsap.set(".hero-word", { yPercent: 0, opacity: 1 }); pre.remove(); if (lenis) lenis.start(); ScrollTrigger.refresh(); return; }
     var tl = gsap.timeline({ onComplete: function () {
       pre.remove(); if (lenis) lenis.start(); ScrollTrigger.refresh();
-      if (hv) vplay(hv);   /* el video arranca cuando terminó la entrada: así no compite con la animación */
+      /* si la persona ya bajó de la portada durante la entrada, no se enciende: antes quedaba andando toda la visita */
+      if (hv && hv._s !== "free" && !hv._off) vplay(hv);   /* el video arranca cuando terminó la entrada: así no compite con la animación */
       $(".hero-word").style.willChange = "auto";   /* ya llegó a su lugar: se suelta la capa de video */
     } });
     tl.to([".pre-mark", ".pre-count"], { opacity: 0, y: -24, duration: 0.5, ease: "power2.in" })
