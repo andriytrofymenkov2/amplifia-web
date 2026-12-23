@@ -27,7 +27,7 @@ body.dark { background: var(--ink); color: var(--paper); }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: inherit; }
-em, .serif-i { font-family: var(--serif); font-style: italic; font-weight: 400; }
+em, .serif-i { font-family: var(--serif); font-style: normal; font-weight: 400; }
 
 /* ---------- Header ---------- */
 .top {
@@ -377,10 +377,6 @@ textarea { min-height: 110px; resize: vertical; }
 .first .intro-preview { animation: fadeIn .6s ease .2s both; }
 .first .radar.mini .ring { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: draw 1.3s var(--ease) both; animation-delay: calc(.25s + var(--d) * 1s); }
 .first .radar.mini .axis { stroke-dasharray: 210; stroke-dashoffset: 210; animation: draw .7s var(--ease) both; animation-delay: calc(.4s + var(--i) * .035s); }
-.first .radar.mini .shape { transform-origin: 0 0; animation: grow 1s var(--ease) 1s both; }
-.first .radar.mini .dot { transform-box: fill-box; transform-origin: center; animation: pop .45s var(--ease) both; animation-delay: calc(1.35s + var(--i) * .04s); }
-.intro-preview .radar.mini .shape { animation: breathe 5s ease-in-out 2.4s infinite; transform-origin: 0 0; }
-.first .intro-preview .radar.mini .shape { animation: grow 1s var(--ease) 1s both, breathe 5s ease-in-out 2.4s infinite; }
 @keyframes lineUp { to { transform: none; } }
 @keyframes emIn { from { opacity: 0; transform: translateY(.2em) skewX(-6deg); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes lineX { from { transform: scaleX(0); } }
@@ -408,11 +404,17 @@ textarea { min-height: 110px; resize: vertical; }
 @keyframes glowIn { from { opacity: 0; transform: scale(.85); } }
 @keyframes drift { to { transform: translate(6%, 4%) scale(1.06); } }
 
-/* barrido del radar de la portada */
-.radar .sweep { animation: fade 1s ease 2s both; }
-@media (prefers-reduced-motion: reduce) { .radar .sweep { display: none; } }
+/* radar de la portada: el haz da la vuelta y la figura va apareciendo (igual que en la web) */
+.radar .gem path { fill: url(#rdGem); stroke: rgba(255,255,255,.14); stroke-width: .8; }
+.radar .gem .borde, .radar .gem .halo { fill: none; stroke: #e6ff5c; stroke-width: 2; stroke-linejoin: round; }
+.radar .gem .halo { stroke: var(--lime); stroke-width: 9; stroke-opacity: .16; }
+.radar .haz path { fill: var(--lime); }
+.radar .haz line { stroke: #efffa0; stroke-width: 1.6; }
+.radar .onda { fill: none; stroke: var(--lime); stroke-width: 1.6; }
+.radar .lbl-intro { transition: fill .35s; }
+.radar .lbl-intro.vio { fill: rgba(239,236,229,.95); }
+.radar .lbl-intro.ya { fill: var(--lime); fill-opacity: 1; }
 .radar .lbl-intro { font-family: var(--sans); font-size: 19px; font-weight: 500; fill: rgba(239,236,229,.62); }
-.first .radar .lbl-intro { animation: fade .6s ease 1.2s both; }
 .intro-preview figcaption b { display: block; font-weight: 600; color: rgba(239,236,229,.75); }
 .intro-preview figcaption span { display: block; margin-top: 3px; white-space: nowrap; }
 .screen.intro .fine { text-align: center; max-width: 760px; margin-left: auto; margin-right: auto; }
@@ -435,12 +437,9 @@ textarea { min-height: 110px; resize: vertical; }
 @media (max-width: 1100px) { .intro-bg img { opacity: .16; } }
 @media (max-width: 700px) { .intro-bg { display: none; } }
 @media (min-width: 901px) { body.en-intro .top { background: transparent; backdrop-filter: none; } }
-.intro-preview .radar .shape { filter: drop-shadow(0 0 6px rgba(215,242,74,.45)) drop-shadow(0 0 18px rgba(215,242,74,.18)); }
 .radar .lbl-intro { fill-opacity: .78; }
 .intro-preview figcaption .leyenda { display: flex; justify-content: center; gap: 16px; margin-top: 8px; white-space: nowrap; }
 .intro-preview figcaption .leyenda i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
-.radar.mini .shape.gem { fill: none; }
-.radar.mini .shape.gem polygon { stroke: #e6ff5c; stroke-width: 2; stroke-linejoin: round; }
 @media (max-width: 520px) {
   .intro-preview { margin-top: 26px; }
   .radar .lbl-intro { font-size: 22px; }

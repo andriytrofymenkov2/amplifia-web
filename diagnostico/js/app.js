@@ -158,6 +158,7 @@ function vIntro(el) {
       <div><b>Al instante</b>tu mapa de madurez</div>
     </div>
     <p class="fine">No pedimos ningún dato sensible de tu empresa. Conviene que lo responda alguien que conozca el funcionamiento de toda la organización. Se guarda solo: podés cortar y seguir después desde este dispositivo.</p>`;
+  animaPortada(el.querySelector('.intro-preview .radar'), [muestra.map(m => m.score), [80, 72, 64, 40, 70, 84, 76, 58, 46, 38, 44, 34], [46, 34, 50, 74, 62, 40, 60, 48, 78, 68, 56, 72]]);
   const st = el.querySelector('[data-start]');
   if (st) st.onclick = () => { S.start = S.start || Date.now(); next(); };
   const c = el.querySelector('[data-cont]');
@@ -457,44 +458,24 @@ function radarSVG(areas, { mini = false, e = 1, barrido = false } = {}) {
     const [rx, ry] = pt(1, R * 0.6);
     s += `<text class="ref-lbl" x="${f(rx + 8)}" y="${f(ry - 6)}">Gestionado</text>`;
   }
-  // barrido tipo radar (solo en la portada)
-  if (barrido) {
-    const a0 = -Math.PI / 2, a1 = a0 + Math.PI / 3.2;
-    s += `<defs><linearGradient id="rdSweep" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d7f24a" stop-opacity="0"/><stop offset="1" stop-color="#d7f24a" stop-opacity=".25"/></linearGradient></defs>
-      <g class="sweep"><path d="M0 0 L${f(Math.cos(a0) * R)} ${f(Math.sin(a0) * R)} A${R} ${R} 0 0 1 ${f(Math.cos(a1) * R)} ${f(Math.sin(a1) * R)} Z" fill="url(#rdSweep)"/>
-      <line x1="0" y1="0" x2="${f(Math.cos(a1) * R)}" y2="${f(Math.sin(a1) * R)}" stroke="#d7f24a" stroke-opacity=".5" stroke-width="1.2"/>
-      <animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="7s" begin="2s" repeatCount="indefinite"/></g>`;
-  }
   // forma
   const pts = areas.map((a, i) => pt(i, R * Math.max(a.score, 3) / 100));
   if (barrido) {
-    // figura tallada tipo cristal: un gajo por área, cada uno con su luz, y degradé lima → violeta
-    s += `<defs><linearGradient id="rdGem" gradientUnits="userSpaceOnUse" x1="${-R * .6}" y1="${-R * .6}" x2="${R * .6}" y2="${R * .6}"><stop offset="0" stop-color="#eeff8a"/><stop offset=".5" stop-color="#d7f24a"/><stop offset="1" stop-color="#5d6e12"/></linearGradient></defs><g class="shape gem">`;
+    // figura tallada tipo cristal: un gajo por área, cada uno con su luz. animaPortada() la va dibujando
+    s += `<defs><linearGradient id="rdGem" gradientUnits="userSpaceOnUse" x1="${-R * .6}" y1="${-R * .6}" x2="${R * .6}" y2="${R * .6}"><stop offset="0" stop-color="#eeff8a"/><stop offset=".5" stop-color="#d7f24a"/><stop offset="1" stop-color="#5d6e12"/></linearGradient></defs><g class="gem">`;
     pts.forEach((p, i) => {
-      const q = pts[(i + 1) % n], mid = ang(i) + step / 2;
-      const luz = 0.5 + 0.5 * Math.cos(mid - (-Math.PI * 0.75));   // luz desde arriba a la izquierda
-      const op = (0.14 + 0.66 * luz).toFixed(2);
-      s += `<path d="M0 0 L${f(p[0])} ${f(p[1])} L${f(q[0])} ${f(q[1])} Z" fill="url(#rdGem)" fill-opacity="${op}" stroke="rgba(255,255,255,.14)" stroke-width=".8"/>`;
+      const luz = 0.5 + 0.5 * Math.cos(ang(i) + step / 2 + Math.PI * 0.75);   // luz desde arriba a la izquierda
+      s += `<path class="gajo" fill-opacity="${(0.14 + 0.66 * luz).toFixed(2)}"/>`;
     });
-    s += `<polygon points="${pts.map(p => p.map(f).join(',')).join(' ')}" fill="none"/></g>`;
-  } else s += `<polygon class="shape" points="${pts.map(p => p.map(f).join(',')).join(' ')}"/>`;
-  // colores de pilar aclarados para fondo oscuro
-  const pc = () => '#d7f24a';   // todo en la paleta de la marca (lima)
-  // boyas: cada punto se ilumina cuando el barrido pasa por encima
-  if (barrido) pts.forEach((p, i) => {
-    const giro = ((((i * 360 / n) - 180 / 3.2) % 360) + 360) % 360;   // grados que gira el borde hasta tocar el punto
-    const t = (2 + 7 * giro / 360).toFixed(2);
-    const anim = (attr, vals) => `<animate attributeName="${attr}" values="${vals}" keyTimes="0;.04;.35;1" dur="7s" begin="${t}s" repeatCount="indefinite"/>`;
-    s += `<circle cx="${f(p[0])}" cy="${f(p[1])}" r="4.5" fill="${pc(i)}" opacity="0">${anim('opacity', '0;.75;0;0')}${anim('r', '4.5;7;18;18')}</circle>`;
-  });
-  if (mini) pts.forEach((p, i) => {
-    let boya = '';
-    if (barrido) {
-      const giro = ((((i * 360 / n) - 180 / 3.2) % 360) + 360) % 360, t = (2 + 7 * giro / 360).toFixed(2);
-      boya = `<animate attributeName="r" values="4.5;7;4.5;4.5" keyTimes="0;.04;.3;1" dur="7s" begin="${t}s" repeatCount="indefinite"/><animate attributeName="fill" values="${pc(i)};#ffffff;${pc(i)};${pc(i)}" keyTimes="0;.04;.3;1" dur="7s" begin="${t}s" repeatCount="indefinite"/>`;
+    s += '<path class="halo"/><path class="borde"/></g><g class="haz">';
+    for (let w = 0; w < 18; w++) {
+      const a0 = -Math.PI / 2 - w * .0314, a1 = a0 - .0332;
+      s += `<path d="M0 0L${f(Math.cos(a0) * R)} ${f(Math.sin(a0) * R)}A${R} ${R} 0 0 0 ${f(Math.cos(a1) * R)} ${f(Math.sin(a1) * R)}Z" fill-opacity="${(.46 * (1 - w / 18) ** 1.6).toFixed(3)}"/>`;
     }
-    s += `<circle class="dot" style="--i:${i}${barrido ? ';fill:' + pc(i) : ''}" cx="${f(p[0])}" cy="${f(p[1])}" r="4.5">${boya}</circle>`;
-  });
+    s += `<line y2="${-R}"/></g>`;
+  } else s += `<polygon class="shape" points="${pts.map(p => p.map(f).join(',')).join(' ')}"/>`;
+  if (barrido) s += pts.map(() => '<circle class="onda" r="0"/><circle class="dot" r="0"/>').join('');
+  else if (mini) pts.forEach((p, i) => { s += `<circle class="dot" style="--i:${i}" cx="${f(p[0])}" cy="${f(p[1])}" r="4.5"/>`; });
   // nombres de las 12 áreas en la portada
   if (barrido) A.areas.forEach((a, i) => {
     // cada nombre centrado sobre sí mismo (las dos líneas alineadas al medio) y corrido hacia afuera según su ancho
@@ -520,6 +501,51 @@ function radarSVG(areas, { mini = false, e = 1, barrido = false } = {}) {
   }
   const vb = barrido ? '-330 -262 660 524' : mini ? '-205 -205 410 410' : e > 1 ? '-350 -300 700 600' : '-330 -268 660 540';
   return `<svg class="radar${mini ? ' mini' : ''}" viewBox="${vb}" role="img" aria-label="Mapa radar de madurez por área">${s}</svg>`;
+}
+/* portada: el haz da una vuelta, enciende cada área y va llenando la figura; después cambia de ejemplo */
+function animaPortada(svg, perfiles) {
+  const R = 200, N = perfiles[0].length, G = 360 / N, VUELTA = 4.6, PAUSA = 4.2, SALE = .5;
+  const q = s => [...svg.querySelectorAll(s)], gajos = q('.gajo'), ondas = q('.onda'), dots = q('.dot'), txt = q('.lbl-intro');
+  const haz = svg.querySelector('.haz'), gem = svg.querySelector('.gem'), borde = svg.querySelector('.borde'), halo = svg.querySelector('.halo');
+  const f = p => p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+  const pt = (v, i) => { const a = -Math.PI / 2 + i % N / N * Math.PI * 2, r = R * v[i % N] / 100; return [Math.cos(a) * r, Math.sin(a) * r]; };
+  const pinta = (v, g, gira) => {
+    let d = 'M' + f(pt(v, 0));
+    for (let i = 0; i < N; i++) {
+      const k = Math.max(0, Math.min(1, g / G - i)), p = pt(v, i), z = pt(v, i + 1), m = [p[0] + (z[0] - p[0]) * k, p[1] + (z[1] - p[1]) * k];
+      gajos[i].setAttribute('d', k ? `M0 0L${f(p)}L${f(m)}Z` : '');
+      if (k) d += 'L' + f(m);
+      const on = g >= i * G, e = Math.max(0, Math.min(1, (g - i * G) / 26));
+      dots[i].setAttribute('cx', p[0]); dots[i].setAttribute('cy', p[1]); dots[i].setAttribute('r', on ? 4.5 + 3.5 * Math.sin(e * Math.PI) : 0);
+      ondas[i].setAttribute('cx', p[0]); ondas[i].setAttribute('cy', p[1]); ondas[i].setAttribute('r', on ? 5 + e * 18 : 0); ondas[i].style.opacity = on ? 1 - e : 0;
+      txt[i].setAttribute('class', 'lbl-intro' + (on && gira && g - i * G < 48 ? ' ya' : on ? ' vio' : ''));
+    }
+    if (g >= 360) d += 'Z';
+    borde.setAttribute('d', d); halo.setAttribute('d', d);
+  };
+  const ver = o => { gem.style.opacity = o; dots.forEach(c => { c.style.opacity = o; }); };
+  if (menosMovimiento()) { pinta(perfiles[0], 360); haz.style.opacity = 0; return; }
+  pinta(perfiles[0], 0, true); haz.style.opacity = 0; dots[0].setAttribute('r', 0);
+  let n = 0, t0 = 0, vis = false, raf = 0, listo = false;
+  const cuadro = t => {
+    raf = 0;
+    if (!vis || !svg.isConnected) return;
+    if (!t0) t0 = t;
+    const u = (t - t0) / 1000, fin = u - VUELTA - PAUSA;
+    // terminada la vuelta la figura queda quieta: no hace falta redibujar
+    if (u < VUELTA + .4) { listo = false; pinta(perfiles[n], Math.min(360, u / VUELTA * 360), u < VUELTA + .3); haz.setAttribute('transform', `rotate(${Math.min(360, u / VUELTA * 360)})`); }
+    else if (!listo) { listo = true; pinta(perfiles[n], 360); }
+    haz.style.opacity = u < VUELTA ? Math.min(1, u * 4) : Math.max(0, 1 - (u - VUELTA) * 2.5);
+    ver(fin > 0 ? Math.max(0, 1 - fin / SALE) : 1);
+    if (fin > SALE) { n = (n + 1) % perfiles.length; t0 = 0; }
+    raf = requestAnimationFrame(cuadro);
+  };
+  const io = new IntersectionObserver(e => {
+    if (!svg.isConnected) return io.disconnect();
+    vis = e[0].isIntersecting;
+    if (vis && !raf) { t0 = 0; raf = requestAnimationFrame(cuadro); }
+  }, { threshold: .35 });
+  setTimeout(() => io.observe(svg), 700);
 }
 function partir(t) {
   if (t.length <= 12) return [t];
