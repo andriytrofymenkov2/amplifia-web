@@ -1222,6 +1222,14 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .mf-n b { font-weight: 500; }
 .mf-n.on i { background: #0d1206; border-color: var(--lime); color: var(--lime); box-shadow: 0 0 22px rgba(215,242,74,0.35), inset 0 0 12px rgba(215,242,74,0.12); }
 @media (max-width: 860px) { .mf-net { width: 100%; } .mf-n i { width: 46px; height: 46px; } .mf-n i svg { width: 22px; height: 22px; } .mf-net::before, .mf-net::after { top: 22px; } .mf-n { font-size: 10px; letter-spacing: 0.14em; gap: 12px; } }
+/* símbolos más grandes y en blanco brillante; el aro y la línea siguen en lima */
+.mf-net { --d: clamp(68px, 4.2vw, 92px); }
+.mf-net::before, .mf-net::after { top: calc(var(--d) / 2); }
+.mf-n i { width: var(--d); height: var(--d); }
+.mf-n i svg { width: 54%; height: 54%; }
+.mf-n.on i { color: #fff; }
+.mf-n.on i svg { filter: drop-shadow(0 0 5px rgba(255,255,255,0.45)); }
+@media (max-width: 860px) { .mf-net { --d: 64px; } .mf-net::before, .mf-net::after { top: calc(var(--d) / 2); } .mf-n i { width: var(--d); height: var(--d); } .mf-n i svg { width: 54%; height: 54%; } }
 .mf-n b { display: block; line-height: 1.5; min-height: 1.5em; }
 @media (max-width: 860px) { .mf-n, .mf-n:nth-child(2), .mf-n:nth-child(3) { gap: 12px; font-size: 10px; } }
 
