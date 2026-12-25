@@ -66,7 +66,9 @@
   var noVideo = saveData || reduce;
   if (lowTier) root.classList.add("lowtier");
   try { var q = /[?&]tier=(low|high|none)/.exec(location.search); if (q) { lowTier = q[1] === "low"; noVideo = q[1] === "none"; root.classList.toggle("lowtier", lowTier); } } catch (e) {}
-  function vsrc(v) { return lowTier || v._lite ? (v.getAttribute("data-lite") || v.getAttribute("data-phone") || v.getAttribute("data-src")) : v.getAttribute("data-src"); }
+  /* portada: solo un celular táctil y parado recibe el video vertical; una computadora, aunque sea lenta o tenga la ventana angosta, nunca (misma regla que la imagen de carga en index.html) */
+  var vertical = window.matchMedia("(max-width: 600px) and (orientation: portrait) and (pointer: coarse)");
+  function vsrc(v) { if (vertical.matches && v.getAttribute("data-vertical")) return v.getAttribute("data-vertical"); return lowTier || v._lite ? (v.getAttribute("data-lite") || v.getAttribute("data-phone") || v.getAttribute("data-src")) : v.getAttribute("data-src"); }
   function vload(v) {
     if (noVideo || v.getAttribute("src")) return;
     var s = vsrc(v); if (!s) return;
@@ -103,7 +105,7 @@
     try {
       if (!v.videoWidth) return;
       var cv = v._cv;
-      if (!cv) { cv = v._cv = document.createElement("canvas"); cv.className = "vfreeze"; cv.width = 640; cv.height = Math.round(640 * v.videoHeight / v.videoWidth); v.parentNode.insertBefore(cv, v.nextSibling); }
+      if (!cv) { cv = v._cv = document.createElement("canvas"); cv.className = "vfreeze"; cv.width = v.hasAttribute("data-vertical") ? Math.min(1280, v.videoWidth) : 640; cv.height = Math.round(cv.width * v.videoHeight / v.videoWidth); v.parentNode.insertBefore(cv, v.nextSibling); }
       cv.getContext("2d").drawImage(v, 0, 0, cv.width, cv.height);
       cv.style.display = "block"; v.style.visibility = "hidden";
     } catch (e) {}
@@ -447,6 +449,8 @@
     gsap.set(hw, { yPercent: 60, opacity: 0 });
     var heroTrack = $("#hero .track");
     if (!lowTier) gsap.to("#heroMedia", { scale: 1.22, ease: "none", scrollTrigger: { trigger: heroTrack, start: "top top", end: "bottom bottom", scrub: true } });
+    /* los videos de la portada ya vienen oscurecidos: la capa oscura no se ve al abrir y vuelve de a poco al bajar, para fundirse con "Nuestra mirada" */
+    gsap.fromTo(".shade-hero", { opacity: 0 }, { opacity: 1, ease: "none", scrollTrigger: { trigger: heroTrack, start: "top top", end: "bottom bottom", scrub: true } });
     gsap.to("#heroCopy", { yPercent: -16, opacity: 0, ease: "none", scrollTrigger: { trigger: heroTrack, start: "top top", end: "62% top", scrub: true } });
     gsap.to(".hero-scroll", { opacity: 0, ease: "none", scrollTrigger: { trigger: heroTrack, start: "top top", end: "10% top", scrub: true } });
     var hv = $("#hero video");

@@ -27,8 +27,9 @@
 <link rel="preload" as="font" type="font/woff2" href="v2/fonts/inter-var.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="v2/fonts/instrument-serif.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="v2/fonts/instrument-serif-italic.woff2" crossorigin>
-<link rel="preload" as="image" imagesrcset="Imagenes%20usadas/hero_poster_960.jpg 960w, Imagenes%20usadas/hero_poster_1920.jpg 1920w" imagesizes="100vw" fetchpriority="high">
-<link rel="stylesheet" href="v2/min/web.css?v=ffc6111e">
+<link rel="preload" as="image" href="Imagenes%20usadas/portada-celular.jpg" media="(max-width: 600px) and (orientation: portrait) and (pointer: coarse)" fetchpriority="high">
+<link rel="preload" as="image" imagesrcset="Imagenes%20usadas/portada-escritorio-960.jpg 960w, Imagenes%20usadas/portada-escritorio-1920.jpg 1920w" imagesizes="100vw" media="not all and (max-width: 600px) and (orientation: portrait) and (pointer: coarse)" fetchpriority="high">
+<link rel="stylesheet" href="v2/min/web.css?v=8011ecd6">
 <link rel="preload" as="script" href="v2/vendor/gsap.min.js">
 <link rel="preload" as="script" href="v2/vendor/ScrollTrigger.min.js">
 <link rel="preload" as="script" href="v2/vendor/SplitText.min.js">
@@ -127,8 +128,8 @@
   <div class="track" style="--len:1.8">
     <div class="stage">
       <div class="bgv" id="heroMedia">
-        <img src="Imagenes%20usadas/hero_poster_1920.jpg" srcset="Imagenes%20usadas/hero_poster_960.jpg 960w, Imagenes%20usadas/hero_poster_1920.jpg 1920w" sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high" decoding="async">
-        <video muted loop playsinline webkit-playsinline preload="none" data-src="Imagenes%20usadas/hero_720b.mp4" data-phone="Imagenes%20usadas/hero_480.mp4" data-lite="Imagenes%20usadas/hero_480.mp4"></video>
+        <picture><source media="(max-width: 600px) and (orientation: portrait) and (pointer: coarse)" srcset="Imagenes%20usadas/portada-celular.jpg"><img src="Imagenes%20usadas/portada-escritorio-1920.jpg" srcset="Imagenes%20usadas/portada-escritorio-960.jpg 960w, Imagenes%20usadas/portada-escritorio-1920.jpg 1920w" sizes="100vw" alt="" width="1920" height="1080" fetchpriority="high" decoding="async"></picture>
+        <video muted loop playsinline webkit-playsinline preload="none" data-src="Imagenes%20usadas/portada-escritorio.mp4" data-lite="Imagenes%20usadas/portada-escritorio-liviana.mp4" data-vertical="Imagenes%20usadas/portada-celular.mp4"></video>
         <div class="shade shade-hero"></div>
       </div>
       <div class="hero-copy" id="heroCopy">
@@ -427,7 +428,7 @@
 <script src="v2/vendor/ScrollTrigger.min.js"></script>
 <script src="v2/vendor/SplitText.min.js"></script>
 <script src="v2/vendor/lenis.min.js"></script>
-<script src="v2/min/v2.js?v=1ba2496b"></script>
+<script src="v2/min/v2.js?v=802ed116"></script>
 <script src="v2/min/soluciones.js?v=cfc44cb6"></script>
 <script src="v2/min/mapa.js?v=803e06dc"></script>
 </body>
