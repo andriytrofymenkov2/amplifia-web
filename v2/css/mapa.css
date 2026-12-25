@@ -1,5 +1,5 @@
 /* mapa de ejemplo */
-.dx { position: relative; z-index: 4; background: var(--ink); overflow: hidden; }
+.dx { position: relative; z-index: 4; background: var(--bgsub); overflow: hidden; }
 .dx-in { min-height: 100svh; display: grid; grid-template-columns: 1fr 1.05fr; align-items: center; gap: clamp(24px, 4vw, 80px); padding: clamp(90px, 12vh, 130px) var(--pad) clamp(50px, 8vh, 90px); }
 .dx-copy { display: grid; gap: clamp(20px, 3.2vh, 34px); justify-items: start; }
 .dx-copy h2 { font-size: clamp(42px, 5vw, 92px); line-height: 1; text-wrap: balance; }
