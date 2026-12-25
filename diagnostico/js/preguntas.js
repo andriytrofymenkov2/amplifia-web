@@ -3,9 +3,10 @@
    -------------------------------------------------------------------------
    Para editar preguntas no hace falta tocar app.js.
    - Preguntas tipo "escala": 5 opciones ordenadas de PEOR (0 pts) a MEJOR (4 pts).
-     Siempre se ofrece además "No sé", que puntúa 0 y queda registrado.
-   - "solo": limita la pregunta a ciertos rubros base: industria | comercio | servicios.
+     Siempre se ofrece además "No sé", que no puntúa: queda fuera del promedio.
+   - Qué pregunta ve cada empresa (rubro, tamaño, "No aplica") y cómo se calcula: reglas.js.
    - Tipo "multi": selección múltiple; el puntaje sale de "puntajeMulti".
+   - "textos" (al final): cómo se nombra cada pregunta en el informe y su primer paso sugerido.
    ========================================================================= */
 
 window.AMPLIFIA = window.AMPLIFIA || {};
@@ -17,25 +18,28 @@ AMPLIFIA.pilares = {
 };
 
 AMPLIFIA.niveles = [
-  { hasta: 20,  nombre: 'Inicial',       desc: 'Todo depende de las personas y de la urgencia del día.' },
-  { hasta: 40,  nombre: 'Básico',        desc: 'Hay prácticas, pero informales y poco sostenidas.' },
-  { hasta: 60,  nombre: 'En desarrollo', desc: 'Hay orden en lo principal; falta medir y sistematizar.' },
-  { hasta: 80,  nombre: 'Gestionado',    desc: 'Se trabaja con método, responsables e indicadores.' },
-  { hasta: 101, nombre: 'Optimizado',    desc: 'Mejora continua instalada y decisiones con datos.' },
+  { hasta: 20,  nombre: 'Inicial',       desc: 'Según tus respuestas, la gestión recién empieza a ordenarse.' },
+  { hasta: 40,  nombre: 'Básico',        desc: 'Según tus respuestas, hay prácticas, pero todavía informales.' },
+  { hasta: 60,  nombre: 'En desarrollo', desc: 'Según tus respuestas, hay orden en lo principal y espacio para medir y sistematizar.' },
+  { hasta: 80,  nombre: 'Gestionado',    desc: 'Según tus respuestas, buena parte del trabajo se hace con método.' },
+  { hasta: 101, nombre: 'Optimizado',    desc: 'Según tus respuestas, la mejora y el uso de datos ya son parte del trabajo.' },
 ];
 
 /* ---------------- Perfil de la empresa (no puntúa) ---------------- */
 AMPLIFIA.perfil = [
   { id: 'rubro', texto: '¿A qué se dedica principalmente tu empresa?', opciones: [
-    { v: 'Industria / manufactura', base: 'industria' },
-    { v: 'Construcción', base: 'industria' },
-    { v: 'Comercio (mayorista o minorista)', base: 'comercio' },
-    { v: 'Gastronomía, hotelería o turismo', base: 'servicios' },
-    { v: 'Servicios profesionales o técnicos', base: 'servicios' },
-    { v: 'Salud, educación u otros servicios', base: 'servicios' },
-    { v: 'Agro / agroindustria', base: 'industria' },
+    'Industria / manufactura',
+    'Construcción',
+    'Petróleo, gas y minería (incluye contratistas)',
+    'Transporte y logística',
+    'Comercio (mayorista o minorista)',
+    'Gastronomía, hotelería o turismo',
+    'Servicios profesionales o técnicos',
+    'Salud, educación u otros servicios',
+    'Agro / agroindustria',
+    'Otro',
   ]},
-  { id: 'empleados', texto: '¿Cuántas personas trabajan en la empresa?', opciones: ['1 a 5', '6 a 15', '16 a 50', '51 a 200', 'Más de 200'] },
+  { id: 'empleados', texto: '¿Cuántas personas trabajan en la empresa?', opciones: ['Trabajo solo/a', '2 a 5', '6 a 15', '16 a 50', '51 a 200', 'Más de 200'] },
   { id: 'antiguedad', texto: '¿Hace cuánto que está en el mercado?', opciones: ['Menos de 2 años', '2 a 5 años', '6 a 15 años', 'Más de 15 años'] },
   { id: 'familiar', texto: '¿Es una empresa familiar?', opciones: ['Sí, primera generación', 'Sí, segunda generación o más', 'No'] },
   { id: 'sedes', texto: '¿Cuántas sedes, sucursales o plantas tiene?', opciones: ['Una', '2 a 3', '4 o más'] },
@@ -48,9 +52,6 @@ AMPLIFIA.areas = [
 {
   id: 'est', pilar: 'procesos', nombre: 'Estrategia y dirección', corto: 'Estrategia',
   intro: 'Hacia dónde va la empresa y cómo se conduce.',
-  fortaleza: 'Rumbo claro: objetivos definidos y una dirección que planifica.',
-  debilidad: 'Se gestiona el día a día sin un rumbo escrito ni metas compartidas.',
-  oportunidad: 'Bajar la visión a un plan anual con metas por área y reuniones de seguimiento.',
   preguntas: [
     { id: 'est1', texto: '¿La empresa tiene una visión y objetivos a mediano plazo (2-3 años)?', opciones: [
       'No, trabajamos el día a día', 'Están en la cabeza del dueño', 'Están definidos, pero no escritos ni comunicados', 'Están escritos y el equipo los conoce', 'Están escritos, comunicados y se revisan con indicadores'] },
@@ -67,9 +68,6 @@ AMPLIFIA.areas = [
 {
   id: 'pro', pilar: 'procesos', nombre: 'Procesos y operaciones', corto: 'Procesos',
   intro: 'Cómo se hace el trabajo de todos los días.',
-  fortaleza: 'Procesos ordenados, documentados y con responsables claros.',
-  debilidad: 'El trabajo depende de "cómo lo hace cada uno": poco estándar y cuellos de botella.',
-  oportunidad: 'Mapear y estandarizar los procesos clave para ganar productividad sin sumar gente.',
   preguntas: [
     { id: 'pro1', texto: '¿Cómo están documentados los procesos clave de la empresa?', opciones: [
       'No están escritos, los sabe "la gente de siempre"', 'Algunos están escritos, pero desactualizados', 'Los principales están escritos y se usan', 'Documentados, actualizados y el personal se capacita con ellos', 'Además se revisan y mejoran periódicamente'] },
@@ -81,22 +79,19 @@ AMPLIFIA.areas = [
       'Desordenados, se pierde tiempo buscando cosas', 'Se ordena de vez en cuando', 'Razonablemente ordenados', 'Cada cosa tiene su lugar y se mantiene', 'Hay un método (tipo 5S) con controles periódicos'] },
     { id: 'pro5', texto: '¿Tienen identificados los cuellos de botella (dónde se traba el trabajo)?', opciones: [
       'No', 'Los intuimos, pero no hicimos nada', 'Los conocemos y a veces actuamos', 'Los conocemos y tenemos acciones en marcha', 'Los medimos y los atacamos de forma sistemática'] },
-    { id: 'pro6', solo: ['industria'], texto: '¿Cómo es el mantenimiento de máquinas y equipos?', opciones: [
+    { id: 'pro6', texto: '¿Cómo es el mantenimiento de máquinas y equipos?', opciones: [
       'Solo cuando se rompen', 'Mayormente correctivo, algo de preventivo', 'Hay un preventivo básico', 'Plan de mantenimiento preventivo con registros', 'Preventivo y predictivo, con indicadores de paradas'] },
-    { id: 'pro7', solo: ['industria'], texto: '¿Cómo es el flujo de materiales y la distribución de la planta (layout)?', opciones: [
+    { id: 'pro7', texto: '¿Cómo es el flujo de materiales y la distribución de la planta (layout)?', opciones: [
       'Hay muchos traslados, cruces y esperas', 'Funciona, pero sabemos que se puede mejorar', 'Es razonable, con algunos puntos de mejora', 'Está pensado para el flujo del proceso', 'Optimizado y revisado cuando cambia la producción'] },
-    { id: 'pro8', solo: ['comercio'], texto: '¿Cómo son la atención, el cobro y la reposición en el local o depósito?', opciones: [
+    { id: 'pro8', texto: '¿Cómo son la atención, el cobro y la reposición en el local o depósito?', opciones: [
       'Cada uno lo hace a su manera', 'Hay pautas de palabra', 'Hay procedimientos básicos', 'Procedimientos claros que todo el equipo aplica', 'Procedimientos medidos (tiempos, errores) y mejorados'] },
-    { id: 'pro9', solo: ['servicios'], texto: '¿Tienen estándares de servicio (tiempos de respuesta, protocolos de atención)?', opciones: [
+    { id: 'pro9', texto: '¿Tienen estándares de servicio (tiempos de respuesta, protocolos de atención)?', opciones: [
       'No', 'Depende de cada persona', 'Algunos estándares básicos', 'Estándares definidos y conocidos por todos', 'Estándares definidos, medidos y mejorados'] },
   ],
 },
 {
   id: 'cal', pilar: 'procesos', nombre: 'Calidad y mejora continua', corto: 'Calidad',
   intro: 'Cómo aseguran lo que entregan y cómo aprenden de los errores.',
-  fortaleza: 'Calidad controlada y una cultura que aprende de los errores.',
-  debilidad: 'Los errores y reclamos se resuelven, pero no se analizan ni se evitan.',
-  oportunidad: 'Medir errores y reclamos y atacar sus causas raíz con mejora continua.',
   preguntas: [
     { id: 'cal1', texto: '¿Cómo controlan la calidad de lo que entregan (producto o servicio)?', opciones: [
       'No hay control, nos enteramos por el cliente', 'Control informal, "a ojo"', 'Controles en algunos puntos', 'Controles definidos en todo el proceso', 'Controles definidos, con registros e indicadores'] },
@@ -113,9 +108,6 @@ AMPLIFIA.areas = [
 {
   id: 'com', pilar: 'procesos', nombre: 'Comercial y clientes', corto: 'Comercial',
   intro: 'Cómo venden, cómo siguen a sus clientes y cómo los fidelizan.',
-  fortaleza: 'Proceso comercial ordenado, con metas y seguimiento de clientes.',
-  debilidad: 'La venta depende del esfuerzo individual, sin proceso ni seguimiento.',
-  oportunidad: 'Ordenar el embudo comercial con un CRM simple y metas claras.',
   preguntas: [
     { id: 'com1', texto: '¿Tienen un proceso de venta definido (etapas, desde el contacto hasta el cierre)?', opciones: [
       'No, cada uno vende a su manera', 'Hay una forma de hacerlo, pero no está definida', 'Las etapas están definidas', 'Definidas y el equipo las aplica', 'Definidas, aplicadas y medidas (conversión por etapa)'] },
@@ -134,9 +126,6 @@ AMPLIFIA.areas = [
 {
   id: 'abs', pilar: 'procesos', nombre: 'Compras, proveedores y stock', corto: 'Compras y stock',
   intro: 'Cómo compran, a quién y cómo manejan el inventario.',
-  fortaleza: 'Compras y stock bajo control, con proveedores evaluados.',
-  debilidad: 'Stock "a ojo": faltantes, sobrantes y plata inmovilizada.',
-  oportunidad: 'Implementar control de stock con mínimos y reposición planificada.',
   preguntas: [
     { id: 'abs1', texto: '¿Cómo controlan el stock (mercadería, insumos o materiales)?', opciones: [
       'No lo controlamos', 'A ojo', 'Con planillas', 'Con un sistema', 'Con un sistema, stock mínimo y reposición planificada'] },
@@ -153,9 +142,6 @@ AMPLIFIA.areas = [
 {
   id: 'fin', pilar: 'procesos', nombre: 'Administración y finanzas', corto: 'Finanzas',
   intro: 'Cómo gestionan la plata (no te vamos a pedir ningún número).',
-  fortaleza: 'Finanzas ordenadas: presupuesto, costos conocidos y caja proyectada.',
-  debilidad: 'Se decide sin conocer costos reales ni proyectar la caja.',
-  oportunidad: 'Armar un tablero financiero simple: costos, precios y flujo de caja.',
   preguntas: [
     { id: 'fin1', texto: '¿Arman un presupuesto anual (ingresos y gastos esperados)?', opciones: [
       'No', 'Una idea general', 'Un presupuesto que no se sigue', 'Presupuesto y control de vez en cuando', 'Presupuesto con control mensual de desvíos'] },
@@ -174,9 +160,6 @@ AMPLIFIA.areas = [
 {
   id: 'seg', pilar: 'procesos', nombre: 'Seguridad, higiene y ambiente', corto: 'Seguridad e higiene',
   intro: 'Cuidado de las personas, cumplimiento y ambiente.',
-  fortaleza: 'Seguridad e higiene gestionadas, con prevención y registros.',
-  debilidad: 'La seguridad se reduce a "tener ART": riesgo de accidentes y sanciones.',
-  oportunidad: 'Implementar un programa preventivo de seguridad con capacitaciones y registros.',
   preguntas: [
     { id: 'seg1', texto: '¿Cómo gestionan la seguridad e higiene laboral?', opciones: [
       'No la gestionamos', 'Solo tenemos ART', 'ART y un asesor ocasional', 'Profesional de seguridad e higiene con visitas periódicas', 'Programa anual de seguridad con objetivos y seguimiento'] },
@@ -197,9 +180,6 @@ AMPLIFIA.areas = [
 {
   id: 'dat', pilar: 'ia', nombre: 'Datos e indicadores', corto: 'Datos e indicadores',
   intro: 'Qué miden y cómo usan la información para decidir.',
-  fortaleza: 'Se decide con datos: indicadores claros y revisados.',
-  debilidad: 'Se decide por intuición: hay pocos datos y están dispersos.',
-  oportunidad: 'Definir 5-8 indicadores clave y verlos en un tablero automático.',
   preguntas: [
     { id: 'dat1', texto: '¿Dónde está la información de la empresa?', opciones: [
       'En papeles y en la cabeza de las personas', 'En planillas sueltas, cada uno la suya', 'En planillas con un formato estándar', 'En sistemas', 'En sistemas integrados, con tableros'] },
@@ -217,9 +197,6 @@ AMPLIFIA.areas = [
 {
   id: 'tec', pilar: 'ia', nombre: 'Sistemas, automatización e IA', corto: 'Sistemas e IA',
   intro: 'Herramientas digitales, automatización e inteligencia artificial.',
-  fortaleza: 'Sistemas integrados y uso inteligente de automatización e IA.',
-  debilidad: 'Mucho trabajo manual y sistemas que no conversan entre sí.',
-  oportunidad: 'Automatizar tareas repetitivas e incorporar IA donde ahorra horas reales.',
   preguntas: [
     { id: 'tec1', texto: '¿Qué sistema de gestión usan?', opciones: [
       'Ninguno', 'Solo para facturar', 'Varios sistemas o planillas sueltos', 'Un sistema de gestión (ERP) para lo principal', 'ERP integrado con otras herramientas (CRM, web, banco)'] },
@@ -240,9 +217,6 @@ AMPLIFIA.areas = [
 {
   id: 'lid', pilar: 'personas', nombre: 'Liderazgo', corto: 'Liderazgo',
   intro: 'Cómo conducen quienes tienen gente a cargo.',
-  fortaleza: 'Liderazgo que delega, da feedback y desarrolla a su equipo.',
-  debilidad: 'Líderes atrapados en lo operativo y decisiones concentradas.',
-  oportunidad: 'Desarrollar a líderes y mandos medios para delegar y dar feedback.',
   preguntas: [
     { id: 'lid1', texto: '¿En qué se les va el tiempo a quienes dirigen?', opciones: [
       'Casi todo en apagar incendios', 'Mayormente en lo operativo', 'Mitad operativo, mitad gestión', 'Mayormente en gestión y personas', 'En estrategia, personas y mejora'] },
@@ -259,9 +233,6 @@ AMPLIFIA.areas = [
 {
   id: 'equ', pilar: 'personas', nombre: 'Equipos, comunicación y clima', corto: 'Equipos y clima',
   intro: 'Cómo se comunican, colaboran y se sienten las personas.',
-  fortaleza: 'Buen clima, comunicación fluida y equipos alineados.',
-  debilidad: 'Comunicación entre áreas con fricciones y clima sin medir.',
-  oportunidad: 'Mejorar la comunicación y el trabajo en equipo con acuerdos y rutinas.',
   preguntas: [
     { id: 'equ1', texto: '¿Cómo es la comunicación entre áreas o sectores?', opciones: [
       'Mala, con conflictos frecuentes', 'Hay fricciones seguido', 'Regular', 'Buena, con algunos roces', 'Fluida, con espacios de coordinación'] },
@@ -280,9 +251,6 @@ AMPLIFIA.areas = [
 {
   id: 'tal', pilar: 'personas', nombre: 'Gestión del talento', corto: 'Talento',
   intro: 'Cómo incorporan, forman, evalúan y retienen a las personas.',
-  fortaleza: 'Talento gestionado: roles claros, capacitación y evaluación.',
-  debilidad: 'Sin roles claros ni plan de capacitación; rotación sin medir.',
-  oportunidad: 'Armar roles, inducción y un plan de capacitación para retener talento.',
   preguntas: [
     { id: 'tal1', texto: '¿Están definidos los roles y responsabilidades de cada puesto?', opciones: [
       'No', 'De palabra', 'Algunos puestos', 'Todos los puestos, por escrito', 'Por escrito, actualizados y con competencias'] },
@@ -303,36 +271,36 @@ AMPLIFIA.areas = [
 ];
 
 /* Puntaje de preguntas multi: cantidad de opciones marcadas -> 0..4 */
-AMPLIFIA.puntajeMulti = n => (n === 0 ? 0 : n <= 2 ? 1 : n <= 4 ? 2 : n <= 6 ? 3 : 4);
+AMPLIFIA.puntajeMulti = n => (n <= 2 ? n : n <= 4 ? 3 : 4);
 
 /* ---------------- Contexto externo (Oportunidades / Amenazas del FODA) ---------------- */
 AMPLIFIA.contexto = [
   { id: 'ctx1', texto: '¿Cómo ves la demanda de tu sector para los próximos 12 meses?', opciones: [
-    { v: 'Creciendo', O: 'Demanda del sector en crecimiento: hay espacio para crecer si la operación acompaña.' },
+    { v: 'Creciendo', O: 'La demanda del sector viene creciendo: hay espacio para crecer.' },
     { v: 'Estable' },
-    { v: 'Cayendo', A: 'Demanda del sector en baja: la eficiencia y la diferenciación se vuelven clave.' } ] },
+    { v: 'Cayendo', A: 'La demanda del sector viene en baja.' } ] },
   { id: 'ctx2', texto: '¿Cómo está la competencia?', opciones: [
-    { v: 'Hay poca competencia', O: 'Poca competencia: oportunidad de consolidar la posición antes de que lleguen otros.' },
+    { v: 'Hay poca competencia', O: 'Hay poca competencia: es un buen momento para afianzar la posición.' },
     { v: 'Normal' },
-    { v: 'Cada vez más fuerte', A: 'Competencia en aumento: presión sobre precios y clientes.' } ] },
+    { v: 'Cada vez más fuerte', A: 'La competencia es cada vez más fuerte: puede presionar sobre precios y clientes.' } ] },
   { id: 'ctx3', texto: '¿Cuánto dependen de pocos clientes?', opciones: [
     { v: 'Clientes bien diversificados' },
     { v: 'Algunos clientes pesan bastante' },
-    { v: 'Pocos clientes concentran la mayoría de las ventas', A: 'Alta dependencia de pocos clientes: perder uno impacta fuerte.' } ] },
+    { v: 'Pocos clientes concentran la mayoría de las ventas', A: 'Pocos clientes concentran la mayoría de las ventas: perder uno impactaría fuerte.' } ] },
   { id: 'ctx4', texto: '¿Cuánto dependen de pocos proveedores?', opciones: [
     { v: 'Tenemos alternativas' },
     { v: 'Algunos son difíciles de reemplazar' },
-    { v: 'Dependemos de uno o dos proveedores críticos', A: 'Dependencia de proveedores críticos: riesgo de abastecimiento.' } ] },
+    { v: 'Dependemos de uno o dos proveedores críticos', A: 'Dependencia de uno o dos proveedores críticos: si fallan, se resiente el abastecimiento.' } ] },
   { id: 'ctx5', texto: '¿Es fácil conseguir personal calificado en tu zona?', opciones: [
-    { v: 'Sí', O: 'Disponibilidad de personal calificado para crecer.' },
+    { v: 'Sí', O: 'En la zona se consigue personal calificado, si hace falta sumar gente.' },
     { v: 'Más o menos' },
-    { v: 'Es muy difícil', A: 'Escasez de personal calificado: retener y formar se vuelve crítico.' } ] },
+    { v: 'Es muy difícil', A: 'En la zona es muy difícil conseguir personal calificado.' } ] },
   { id: 'ctx6', texto: 'En tecnología, ¿cómo está tu sector?', opciones: [
-    { v: 'Bastante atrasado', O: 'Sector poco digitalizado: adoptar tecnología e IA puede ser un diferencial fuerte.' },
-    { v: 'En el promedio', O: 'La IA todavía es nueva en el sector: quien la adopte primero gana ventaja.' },
-    { v: 'La competencia ya está muy digitalizada', A: 'Competidores más digitalizados: riesgo de quedar atrás en costos y servicio.' } ] },
+    { v: 'Bastante atrasado', O: 'El sector está poco digitalizado: sumar tecnología puede ser un diferencial.' },
+    { v: 'En el promedio' },
+    { v: 'La competencia ya está muy digitalizada', A: 'La competencia ya está muy digitalizada: puede sacar ventaja en costos y servicio.' } ] },
   { id: 'ctx7', texto: '¿Ves posibilidades de nuevos mercados o canales (otras ciudades, online, exportar)?', opciones: [
-    { v: 'Sí, claramente', O: 'Nuevos mercados o canales disponibles para expandirse.' },
+    { v: 'Sí, claramente', O: 'Ves posibilidades claras en nuevos mercados o canales.' },
     { v: 'Quizás' },
     { v: 'No por ahora' } ] },
 ];
@@ -361,20 +329,80 @@ AMPLIFIA.contacto = {
   web: 'https://www.grupoamplifia.com',
 };
 
-/* ---------------- Primer paso sugerido por área (se muestra en "Tus 3 prioridades") ---------------- */
-AMPLIFIA.primerPaso = {
-  est: 'Escribir 3 objetivos para los próximos 12 meses, con un responsable cada uno, y revisarlos una vez por mes.',
-  pro: 'Elegir el proceso que más problemas genera, dibujarlo paso a paso con quienes lo hacen y acordar una forma estándar de hacerlo.',
-  cal: 'Empezar a registrar cada reclamo o error en una planilla simple y, una vez por mes, analizar las 3 causas más repetidas.',
-  com: 'Cargar a todos los clientes y potenciales clientes en un solo lugar (un CRM simple) y definir las etapas de la venta.',
-  abs: 'Definir un stock mínimo para los 20 artículos o insumos más críticos y revisarlo cada semana.',
-  fin: 'Calcular el costo real de los 5 productos o servicios que más venden y armar un flujo de caja proyectado a 3 meses.',
-  seg: 'Hacer un relevamiento de riesgos por puesto con un profesional de seguridad e higiene y registrar las capacitaciones.',
-  dat: 'Elegir 5 indicadores clave, definir quién los carga y mirarlos juntos en una reunión mensual.',
-  tec: 'Listar las tareas repetitivas que más horas consumen por semana y automatizar primero la más simple.',
-  lid: 'Instalar una reunión semanal de 30 minutos de cada líder con su equipo, con acuerdos y seguimiento.',
-  equ: 'Hacer una encuesta breve y anónima de clima, compartir los resultados con el equipo y acordar 2 acciones.',
-  tal: 'Escribir la descripción de los puestos clave y armar un plan de capacitación anual sencillo.',
+/* ---------------- Cómo se nombra cada pregunta en el informe y su primer paso sugerido
+   pasoSolo: versión para quien trabaja solo/a ---------------- */
+AMPLIFIA.textos = {
+  est1: { tema: 'la visión y los objetivos', paso: 'Escribir tres objetivos para los próximos 12 meses, con un responsable cada uno, y revisarlos una vez por mes.', pasoSolo: 'Escribir tres objetivos para los próximos 12 meses y revisarlos una vez por mes.' },
+  est2: { tema: 'la planificación del año', paso: 'Armar un plan anual de una hoja: qué se quiere lograr en cada trimestre y quién lo lleva adelante.', pasoSolo: 'Armar un plan anual de una hoja: qué querés lograr en cada trimestre.' },
+  est3: { tema: 'las reuniones de gestión', paso: 'Fijar una reunión de gestión por mes, con agenda corta y los compromisos anotados.' },
+  est4: { tema: 'lo que los diferencia de la competencia', paso: 'Preguntarles a cinco buenos clientes por qué los eligen y escribir en una frase qué los diferencia.', pasoSolo: 'Preguntarles a cinco buenos clientes por qué te eligen y escribir en una frase qué te diferencia.' },
+  est5: { tema: 'el funcionamiento sin el dueño o gerente', paso: 'Listar las decisiones que hoy pasan siempre por el dueño o gerente y elegir la primera para delegar.' },
+  pro1: { tema: 'la documentación de los procesos', paso: 'Elegir el proceso que más problemas genera, dibujarlo paso a paso con quienes lo hacen y acordar una forma estándar de hacerlo.', pasoSolo: 'Elegir el proceso que más problemas te genera y escribirlo paso a paso, para hacerlo siempre igual.' },
+  pro2: { tema: 'los responsables de cada tarea', paso: 'Listar las tareas clave y ponerle a cada una un responsable y un reemplazo.' },
+  pro3: { tema: 'la organización del trabajo diario', paso: 'Planificar cada semana las tareas y entregas, y revisar al cierre qué se cumplió.' },
+  pro4: { tema: 'el orden y la limpieza', paso: 'Elegir un sector y ordenarlo: sacar lo que no se usa y darle un lugar a cada cosa.' },
+  pro5: { tema: 'los cuellos de botella', paso: 'Anotar durante dos semanas dónde se traba el trabajo y atacar primero lo que más se repite.' },
+  pro6: { tema: 'el mantenimiento de máquinas y equipos', paso: 'Armar un calendario de mantenimiento preventivo para los equipos más críticos.' },
+  pro7: { tema: 'el flujo de materiales y la distribución de la planta', paso: 'Dibujar el recorrido de los materiales en la planta y marcar los traslados y esperas que se pueden evitar.' },
+  pro8: { tema: 'la atención, el cobro y la reposición', paso: 'Escribir en una hoja cómo se atiende, se cobra y se repone, y acordarlo con quienes lo hacen.', pasoSolo: 'Escribir en una hoja cómo atendés, cobrás y reponés, y detectar qué se puede simplificar.' },
+  pro9: { tema: 'los estándares de servicio', paso: 'Definir dos o tres estándares, como el tiempo de respuesta, y revisarlos una vez por mes.' },
+  cal1: { tema: 'el control de lo que entregan', paso: 'Definir qué se controla antes de cada entrega y anotarlo en una lista corta.' },
+  cal2: { tema: 'los reclamos de clientes', paso: 'Registrar cada reclamo en una planilla simple y, una vez por mes, analizar las causas que más se repiten.' },
+  cal3: { tema: 'la medición de errores y retrabajos', paso: 'Empezar a contar un solo tipo de error, el que más cuesta, y mirarlo una vez por mes.' },
+  cal4: { tema: 'los espacios para proponer mejoras', paso: 'Reservar 15 minutos por mes para escuchar propuestas del equipo y elegir una para probar.' },
+  cal5: { tema: 'las normas o certificaciones', paso: 'Averiguar qué norma o protocolo valoran los clientes del sector y qué haría falta para aplicarla.' },
+  com1: { tema: 'el proceso de venta', paso: 'Definir las etapas de la venta, desde el primer contacto hasta el cierre, y anotar en cuál está cada oportunidad.' },
+  com2: { tema: 'el registro de clientes', paso: 'Cargar a todos los clientes y posibles clientes en un solo lugar.' },
+  com3: { tema: 'las metas comerciales', paso: 'Fijar una meta de ventas mensual y revisarla todas las semanas.' },
+  com4: { tema: 'la satisfacción de los clientes', paso: 'Hacerles una pregunta corta a los clientes después de cada entrega o venta y anotar las respuestas.' },
+  com5: { tema: 'la comunicación y el marketing', paso: 'Armar un plan simple de un mes: qué se publica, dónde y con qué objetivo.' },
+  com6: { tema: 'el seguimiento posventa', paso: 'Elegir a los 20 clientes más importantes y definir cuándo volver a contactar a cada uno.' },
+  abs1: { tema: 'el control de stock', paso: 'Definir un stock mínimo para los artículos o insumos más críticos y revisarlo cada semana.' },
+  abs2: { tema: 'los faltantes', paso: 'Anotar durante un mes cada faltante y su causa, para empezar por los que más frenan el trabajo.' },
+  abs3: { tema: 'el proceso de compras', paso: 'Escribir quién pide, quién autoriza y cuántos presupuestos se comparan según el monto.', pasoSolo: 'Definir a partir de qué monto comparás presupuestos y anotar cada compra importante.' },
+  abs4: { tema: 'la evaluación de proveedores', paso: 'Calificar a los cinco proveedores principales por precio, plazo y calidad, y buscar una alternativa para el más crítico.' },
+  abs5: { tema: 'los inventarios físicos', paso: 'Contar cada mes un grupo corto de artículos y comparar con lo registrado.' },
+  fin1: { tema: 'el presupuesto anual', paso: 'Armar un presupuesto simple del año, con ingresos y gastos esperados por mes.' },
+  fin2: { tema: 'el flujo de caja', paso: 'Armar un flujo de caja proyectado a tres meses y actualizarlo cada semana.' },
+  fin3: { tema: 'el costo de cada producto o servicio', paso: 'Calcular el costo real de los cinco productos o servicios que más se venden.' },
+  fin4: { tema: 'la definición de los precios', paso: 'Revisar los precios de lo que más se vende, comparando costo, mercado y margen.' },
+  fin5: { tema: 'la separación entre las finanzas personales y las de la empresa', paso: 'Definir un retiro mensual fijo y usar una cuenta separada para la empresa.' },
+  fin6: { tema: 'la información financiera para decidir', paso: 'Acordar con quien lleva los números un resumen mensual de una hoja.' },
+  seg1: { tema: 'la gestión de la seguridad e higiene', paso: 'Pedirle a un profesional de seguridad e higiene una primera visita y un plan de trabajo.' },
+  seg2: { tema: 'los riesgos de cada puesto', paso: 'Relevar los riesgos de cada puesto con un profesional de seguridad e higiene.' },
+  seg3: { tema: 'la capacitación en seguridad', paso: 'Armar un calendario de capacitaciones en seguridad y registrar quién participa.' },
+  seg4: { tema: 'los accidentes y casi accidentes', paso: 'Registrar cada accidente o casi accidente y anotar qué se cambia para que no se repita.' },
+  seg5: { tema: 'la protección, la señalización y el plan de emergencia', paso: 'Revisar con una lista los elementos de protección, matafuegos, señales y salidas, y completar lo que falte.' },
+  seg6: { tema: 'los residuos y el impacto ambiental', paso: 'Identificar qué residuos se generan y qué pide la normativa para cada uno.' },
+  dat1: { tema: 'el lugar donde está la información', paso: 'Elegir la información más usada y llevarla a un único lugar, con un formato estándar.' },
+  dat2: { tema: 'los indicadores que miden', paso: 'Elegir hasta cinco indicadores clave y definir quién carga cada uno.', pasoSolo: 'Elegir tres indicadores clave, por ejemplo ventas, rentabilidad y cobranzas, y anotarlos cada mes.' },
+  dat3: { tema: 'la frecuencia con que miran los indicadores', paso: 'Reservar una reunión corta por mes para mirar los indicadores y decidir una acción.', pasoSolo: 'Reservar una hora por mes para mirar los indicadores y decidir una acción.' },
+  dat4: { tema: 'el uso de datos para decidir', paso: 'Antes de la próxima decisión importante, anotar qué dato la respalda y qué falta saber.' },
+  dat5: { tema: 'la confiabilidad de los datos', paso: 'Elegir el dato que más se usa y definir quién lo carga, cuándo y cómo se controla.', pasoSolo: 'Elegir el dato que más usás y definir cuándo lo cargás y cómo lo controlás.' },
+  tec1: { tema: 'el sistema de gestión', paso: 'Listar qué tareas debería resolver un sistema de gestión, antes de elegir uno.' },
+  tec2: { tema: 'la carga repetida de información', paso: 'Marcar qué datos se cargan más de una vez y conectar o eliminar el primero.' },
+  tec3: { tema: 'las tareas manuales y repetitivas', paso: 'Listar las tareas repetitivas que más horas consumen por semana y automatizar primero la más simple.' },
+  tec4: { tema: 'el uso de inteligencia artificial', paso: 'Elegir una tarea concreta, como redactar o resumir, y probarla un mes con inteligencia artificial y reglas claras.' },
+  tec5: { tema: 'las automatizaciones', paso: 'Automatizar un aviso o recordatorio que hoy se manda a mano.' },
+  tec6: { tema: 'el cuidado de la información', paso: 'Programar una copia de seguridad automática y revisar quién tiene acceso a cada cosa.', pasoSolo: 'Programar una copia de seguridad automática y revisar tus contraseñas.' },
+  lid1: { tema: 'el tiempo de quienes dirigen', paso: 'Reservar dos horas fijas por semana para gestión, sin temas operativos.' },
+  lid2: { tema: 'la delegación', paso: 'Elegir una responsabilidad para delegar este mes y acordar cómo se la va a seguir.' },
+  lid3: { tema: 'el feedback a los colaboradores', paso: 'Reservar una charla corta por mes de cada líder con cada persona de su equipo.' },
+  lid4: { tema: 'la preparación de los mandos medios', paso: 'Elegir a los mandos medios clave y acordar con cada uno qué necesita para liderar mejor.' },
+  lid5: { tema: 'el manejo de los errores', paso: 'Ante el próximo error, conversar primero qué lo causó y qué se cambia para que no se repita.' },
+  equ1: { tema: 'la comunicación entre sectores', paso: 'Instalar una reunión breve por semana entre los sectores que más dependen uno del otro.' },
+  equ2: { tema: 'los objetivos compartidos con el equipo', paso: 'Contarle al equipo los objetivos del año y cómo aporta el trabajo de cada uno.' },
+  equ3: { tema: 'la resolución de conflictos', paso: 'Acordar con el equipo cómo y con quién se conversa un conflicto antes de que crezca.' },
+  equ4: { tema: 'la medición del clima laboral', paso: 'Hacer una encuesta breve y anónima de clima, y compartir los resultados con el equipo.' },
+  equ5: { tema: 'el reconocimiento al buen desempeño', paso: 'Reconocer cada mes, en forma concreta, un buen trabajo de alguien del equipo.' },
+  equ6: { tema: 'las reuniones de equipo', paso: 'Hacer una reunión corta por semana, con temas definidos y acuerdos anotados.' },
+  tal1: { tema: 'los roles y responsabilidades', paso: 'Escribir en una hoja qué hace y de qué responde cada puesto clave.' },
+  tal2: { tema: 'la selección de personal', paso: 'Antes de la próxima incorporación, escribir el perfil del puesto y tres preguntas iguales para todos.' },
+  tal3: { tema: 'la inducción de personas nuevas', paso: 'Armar una lista de lo que una persona nueva tiene que conocer en su primera semana.' },
+  tal4: { tema: 'la capacitación del personal', paso: 'Preguntarle a cada responsable qué necesita aprender su equipo y elegir dos temas para el año.' },
+  tal5: { tema: 'la evaluación del desempeño', paso: 'Acordar con cada persona dos objetivos y revisarlos a los seis meses.' },
+  tal6: { tema: 'la rotación y el ausentismo', paso: 'Registrar cada mes ingresos, salidas y ausencias.' },
+  tal7: { tema: 'el conocimiento de las personas clave', paso: 'Elegir a una persona clave y pedirle que le enseñe su tarea a un reemplazo, dejando una guía escrita.' },
 };
 
 /* Áreas relacionadas con cada dolor (mismo orden que AMPLIFIA.dolores) */
