@@ -8,7 +8,7 @@
 (() => {
 'use strict';
 const A = window.AMPLIFIA;
-const VERSION = '2026-12-25';
+const VERSION = '2026-12-25b';
 
 /* ------------------------------------------------ rubros y tamaños */
 const R = {
@@ -191,21 +191,25 @@ function foda(S, res, ev) {
   const citas = xs => xs.map(x => `sobre ${A.textos[x.q.id].tema}, ${cita(textoResp(S, x.q))}`).join('; ');
   const linea = (a, xs) => `<b>${a.nombre} (${a.score}/100):</b> ${citas(xs)}.`;
   const F = ok.filter(a => a.score >= FUERTE).sort((x, y) => y.score - x.score).slice(0, 3)
-    .map(a => linea(a, ev[a.id].filter(x => x.v >= 3).sort((x, y) => y.v - x.v).slice(0, 2)));
+    .map(a => linea(a, ev[a.id].filter(x => x.v >= 3).sort((x, y) => y.v - x.v).slice(0, 1)));
 
-  // debilidades puntuales, aunque el área no esté entre las más bajas
-  const PUNTUAL = { est5: 'Dependencia del dueño o gerente', tal7: 'Conocimiento concentrado', fin6: 'Información financiera', tec6: 'Datos con poco respaldo' };
+  // hasta tres debilidades, con una sola respuesta cada una; seguridad muy baja siempre entra
+  const PUNTUAL = ['est5', 'tal7', 'fin6', 'tec6'];
   const bajas = ok.filter(a => a.score < FUERTE).sort((x, y) => x.score - y.score);
   const elegidas = bajas.slice(0, 3);
   const seg = bajas.find(a => a.id === 'seg' && a.score < 40);
-  if (seg && !elegidas.includes(seg)) elegidas.push(seg);
-  const puntuales = Object.keys(PUNTUAL).map(id => Object.values(ev).flat().find(x => x.q.id === id)).filter(x => x && x.v <= 1).sort((x, y) => x.v - y.v).slice(0, 5 - elegidas.length);
-  const yaDichas = puntuales.map(x => x.q.id);
+  if (seg && !elegidas.includes(seg)) elegidas[2] = seg;
   const D = elegidas.map(a => {
-    const m = minimas(ev[a.id]).filter(x => x.v <= 2), sin = m.filter(x => !yaDichas.includes(x.q.id));
-    return linea(a, (sin.length ? sin : m).slice(0, 2));
-  }).concat(puntuales.map(x => `<b>${PUNTUAL[x.q.id]}:</b> ${{
-    est5: 'si se ausenta dos semanas', tal7: 'si se va una persona clave', fin6: 'llega actualizada', tec6: 'sobre copias, accesos y contraseñas' }[x.q.id]}, ${cita(textoResp(S, x.q))}.`));
+    const m = minimas(ev[a.id]).filter(x => x.v <= 2);
+    const x = m.find(x => PUNTUAL.includes(x.q.id) && x.v <= 1) || m[0];
+    return `<b>${a.nombre}:</b> ${citas([x])}.`;
+  });
+  // si ningún área llega a 60, las dos con mejor puntaje, sin adjetivos
+  if (!F.length) {
+    const top = bajas.filter(a => a.score >= 20 && !elegidas.includes(a)).reverse().slice(0, 2);
+    const empate = top.length === 2 && top[0].score === top[1].score;
+    top.forEach((a, i) => F.push(`<b>${a.nombre}:</b> ${empate ? 'una de tus áreas con mejor puntaje hoy' : i ? 'la segunda con mejor puntaje hoy' : 'tu área con mejor puntaje hoy'} (${a.score}/100).`));
+  }
 
   const O = [], Am = [];
   A.contexto.forEach(q => {
