@@ -13,6 +13,8 @@ const base = ["C:/Proyectos/reels-amplifia/", "C:/Proyectos/sistema-padel/"].fin
 if (!base) throw new Error("No encuentro esbuild y postcss en C:/Proyectos. La página no se modificó.");
 const req = createRequire(base), esbuild = req("esbuild"), postcss = req("postcss");
 const leer = p => readFileSync(join(raiz, p), "utf8");
+/* si Cloudflare guardó un archivo viejo con la dirección nueva (pasa si alguien entra justo durante la publicación), se cambia este número y se vuelve a armar */
+const SAL = "2";
 const JS = ["v2", "soluciones", "mapa"], CSS = ["v2/css/v2.css", "v2/css/mapa.css"];
 
 /* 1 · CSS: se juntan en el mismo orden y se sacan las reglas cuya clase o id no existe en ningún lado */
@@ -39,7 +41,7 @@ mkdirSync(join(raiz, "v2/min"), { recursive: true });
 let html = leer("index.html");
 for (const [n, c] of Object.entries(salida)) {
   writeFileSync(join(raiz, "v2/min", n), c);
-  const h = createHash("sha1").update(c).digest("hex").slice(0, 8), re = new RegExp("v2/min/" + n.replace(".", "\\.") + "\\?v=\\w+", "g");
+  const h = createHash("sha1").update(SAL + c).digest("hex").slice(0, 8), re = new RegExp("v2/min/" + n.replace(".", "\\.") + "\\?v=\\w+", "g");
   if (!re.test(html)) throw new Error("index.html no usa v2/min/" + n);
   html = html.replace(re, `v2/min/${n}?v=${h}`);
   console.log(n, Math.round(c.length / 1024) + " KB");
