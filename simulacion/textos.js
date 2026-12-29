@@ -1,0 +1,22 @@
+/* Un título, una frase y dos carteles por paso. Los números salen de resultados.js: si se cambia un caso, hay que revisarlos. */
+export const TEXTOS = {
+  super: { boton: 'Sumar autoservicio', obvio: 'Sumar otra caja', dem: ['Llegan', 52], cap: 'Capacidad de cobro, en clientes por hora', cajero: 'Tiempo del cajero por cliente, en minutos',
+    antes: { t: '43 minutos de cola', s: 'Una fila por caja, y en cada compra el cajero para a pesar la fruta y la verdura.', lim: 'las cajas', m: [['f2', 'Una fila por caja'], ['c1', 'Cuello de botella']] },
+    orden: { t: '2 minutos, con los mismos cajeros', s: 'Fila única para las dos cajas. La fruta se pesa en la verdulería, no en la caja.', lim: 'el mercado', m: [['f', 'Una para todas'], ['b', 'Se pesa acá']] },
+    suma: { t: 'Sin espera, aun en los picos', s: 'Tres terminales toman clientes de la misma fila. La mayor parte de la mejora ya estaba, sin comprarlas.', lim: 'el mercado', m: [['a', 'Equipos nuevos']] } },
+  compras: { boton: 'Automatizar', obvio: 'Contratar otro comprador', cap: 'En qué se van los días',
+    antes: { t: '9 días con la máquina parada', s: 'Falta un repuesto. Comprarlo lleva una hora de trabajo: el resto es esperar.', lim: 'la espera' },
+    orden: { t: '3 días, con la misma gente', s: 'Precio y plazo ya acordados con el proveedor. Si el gerente no está, firma otro.', lim: 'la entrega' },
+    suma: { t: 'La máquina no para', s: 'Cuando queda un solo repuesto, el sistema compra. Llega antes de que haga falta.', lim: 'el mercado' } },
+  agua: { boton: 'Sumar empaquetadora y robot', obvio: 'Comprar otra llenadora', dem: ['Demanda', 60], cap: 'Capacidad de cada estación, en pallets por día',
+    antes: { t: 'La máquina parada no es el problema', s: 'La llenadora queda bloqueada 3,4 horas por día. El cuello de botella está más adelante: el armado de packs.', lim: 'el armado de packs', m: [['q', 'Cuello de botella'], ['f', 'Bloqueada']] },
+    orden: { t: 'De 35 a 50 pallets, con la misma gente', s: 'Balance de línea, un buffer y relevos en el descanso.', lim: 'el armado de packs', m: [['q', 'De 3 a 4 puestos'], ['r', 'Buffer: 48 packs']] },
+    suma: { t: '62 pallets: demanda cubierta', s: 'La inversión va justo donde estaba el límite.', lim: 'el mercado', m: [['q', 'Máquina nueva'], ['r', 'Robot nuevo']] } },
+  muebles: { boton: 'Sumar una seccionadora', obvio: 'Contratar otro armador', dem: ['Se venden', 60], cap: 'Capacidad de cada estación, en muebles por día',
+    antes: { t: 'Fabrican 67 y venden 60', s: 'No falta capacidad. Se corta de más, y cada placa tarda casi 8 horas en ser un mueble.', lim: 'el mercado', m: [['a', 'Buffer lleno'], ['c', 'Corta de más']] },
+    orden: { t: 'De 7,6 a 1,9 horas, con la misma gente', s: 'Se libera una placa por cada mueble vendido.', lim: 'el mercado', m: [['a', 'Buffer: máximo 6'], ['t', 'Una por venta']] },
+    suma: { t: 'Esta máquina no conviene', s: 'Duplica el corte y no cambia nada: ya se fabrica todo lo que se vende.', lim: 'el mercado', m: [['c', 'Queda ociosa']] } },
+  pan: { boton: 'Sumar 20 minutos', obvio: 'Comprar otro horno', dem: ['Demanda', 1000], cap: 'Capacidad de cada estación, en panes por día',
+    antes: { t: 'Un horno lleno a la mitad', s: 'Entran 46 panes y se hornean de a 20, en el mismo tiempo.', lim: 'el horno', m: [['o', 'A media carga'], ['l', 'Buffer lleno']] },
+    orden: { t: 'De 381 a 968 panes, con el mismo horno', s: 'Lotes completos, sin enfriar el horno, y amasado a su ritmo.', lim: 'el horno', m: [['o', 'Lote completo'], ['l', 'Buffer controlado']] },
+    suma: { t: 'Faltaban 32 panes, no un horno', s: 'Con veinte minutos más de horneado se cubre la demanda.', lim: 'el mercado', m: [['o', '20 minutos más']] } } };
