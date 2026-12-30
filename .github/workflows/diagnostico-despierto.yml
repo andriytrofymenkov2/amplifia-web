@@ -1,0 +1,50 @@
+# Mantiene despierto el Supabase del Diagnóstico Grupo Amplifia 360.
+#
+# El plan gratis de Supabase pausa los proyectos que en 7 días reciben pocas consultas a la base
+# (piden "unas cuantas por día"). Esta tarea hace consultas reales cada 4 horas y por el mismo camino
+# que usa la página: función -> base. No guarda ni cuenta nada (ver "latido" en la función).
+#
+# Si el diagnóstico no responde, la tarea falla y GitHub avisa por correo.
+name: Diagnóstico despierto
+
+on:
+  schedule:
+    - cron: "23 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency: diagnostico-despierto
+
+jobs:
+  latido:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Consultar el diagnóstico
+        run: |
+          # La dirección sale del mismo archivo que usa la página, así hay un solo lugar para cambiarla
+          URL=$(curl -sf --max-time 30 "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/diagnostico/js/config.js" \
+            | grep -oE 'https://[a-z0-9]+\.supabase\.co/functions/v1/diagnostico' | head -1)
+          if [ -z "$URL" ]; then echo "::error::No encontré la dirección del diagnóstico en config.js"; exit 1; fi
+          bien=0
+          for i in 1 2 3; do
+            R=$(curl -s --max-time 30 -X POST "$URL" -H "Origin: https://www.grupoamplifia.com" \
+              -H "Content-Type: application/json" -d '{"evento":"latido"}' -w ' HTTP %{http_code}' || true)
+            echo "Consulta $i: $R"
+            case "$R" in '{"ok":true} HTTP 200') bien=$((bien+1)) ;; esac
+            if [ "$i" -lt 3 ]; then sleep 20; fi
+          done
+          if [ "$bien" -eq 0 ]; then
+            echo "::error::El diagnóstico no responde. Entrá a supabase.com, proyecto amplifia-diagnostico: si dice Paused, tocá Resume project."
+            exit 1
+          fi
+          echo "Respondieron $bien de 3"
+
+      # En repos públicos, GitHub apaga las tareas programadas tras 60 días sin cambios: esto la vuelve a habilitar
+      - name: Mantener habilitada esta tarea
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --silent -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/diagnostico-despierto.yml/enable"
