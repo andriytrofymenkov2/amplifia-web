@@ -546,7 +546,7 @@ function detalle(){
 }
 html=detalle();
 /* videos de simulación: se cargan al acercarse y corren solo mientras se ven */
-setTimeout(function(){var quieto=matchMedia("(prefers-reduced-motion:reduce)").matches,io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){if(!v.poster){v.poster=v.dataset.v+".jpg";if(!quieto)v.src=v.dataset.v+".mp4"}v.muted=true;if(!quieto){var p=v.play();if(p)p.catch(function(){})}}else v.pause()})},{rootMargin:"30% 0px"});document.querySelectorAll("video[data-v]").forEach(function(v){io.observe(v)})},0);
+setTimeout(function(){var quieto=matchMedia("(prefers-reduced-motion:reduce)").matches,io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){if(!v.poster){v.poster=v.dataset.v+".jpg?v=2";if(!quieto)v.src=v.dataset.v+".mp4?v=2"}v.muted=true;if(!quieto){var p=v.play();if(p)p.catch(function(){})}}else v.pause()})},{rootMargin:"30% 0px"});document.querySelectorAll("video[data-v]").forEach(function(v){io.observe(v)})},0);
 app.innerHTML=html;
 /* las dos fotos de cada trabajo se alternan solas dentro de la pantalla */
 setInterval(function(){if(document.hidden)return;document.querySelectorAll(".scr.slide").forEach(function(sl){var rc=sl.getBoundingClientRect();if(rc.bottom<0||rc.top>innerHeight)return;var im=sl.querySelectorAll("img");if(im.length<2)return;var d=sl.querySelectorAll(".sdots i"),k=0;im.forEach(function(e,i){if(e.classList.contains("on"))k=i});var n=(k+1)%im.length;im.forEach(function(e,i){e.classList.toggle("on",i===n)});d.forEach(function(e,i){e.classList.toggle("on",i===n)})})},3800);

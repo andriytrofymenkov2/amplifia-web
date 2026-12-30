@@ -22,6 +22,11 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
 body { font-family: var(--sans); font-size: clamp(15px, 1.05vw, 17px); line-height: 1.55; color: var(--paper); background: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 body.is-loading { overflow: hidden; }
+/* detrás de la pantalla de carga, lo que está debajo de la portada no se acomoda hasta tener las tipografías (v2.js las muestra de a una) */
+.js .is-loading main > section:not(.hero):not(.lista) { display: none; }
+/* ensayo de pintura (ver v2.js): lámina que queda debajo de la pantalla mientras carga; no se ve ni ocupa lugar */
+.ensayo * { animation: none !important; transition: none !important; }
+.ensayo > * { position: relative; inset: auto; min-height: 0; height: auto; margin: 0; padding: 0; opacity: 1; visibility: visible; }
 img, video { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
@@ -581,7 +586,7 @@ html[data-hdr="light"] .nav a.is-on { color: var(--olive); }
 
 /* Roadmap: luz que va y viene por la línea + "Procesos" / "Personas" en verde y más grandes */
 .rm-spark { position: absolute; left: 0; top: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #fff; opacity: 0;
-  box-shadow: 0 0 10px 3px #d7f24a, 0 0 30px 10px rgba(215,242,74,0.55); z-index: 3; will-change: left; }
+  box-shadow: 0 0 10px 3px #d7f24a, 0 0 30px 10px rgba(215,242,74,0.55); z-index: 3; will-change: transform; }
 .rm-spark::before, .rm-spark::after { content: ""; position: absolute; top: 6px; height: 2px; width: 90px; }
 .rm-spark::before { right: 100%; background: linear-gradient(90deg, rgba(215,242,74,0), rgba(215,242,74,0.9)); }
 .rm-spark::after { left: 100%; background: linear-gradient(90deg, rgba(215,242,74,0.9), rgba(215,242,74,0)); }
@@ -1077,7 +1082,7 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 
 /* Frentes: borde verde fino y barrido circular de luz (anillo enmascarado con un cono que gira; solo transform) */
 .card { border: 1px solid rgba(215,242,74,0.3); }
-.card .ring { position: absolute; inset: 0; z-index: 3; padding: 2px; border-radius: inherit; overflow: hidden; pointer-events: none; opacity: 0; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
+.card .ring { display: none; position: absolute; inset: 0; z-index: 3; padding: 2px; border-radius: inherit; overflow: hidden; pointer-events: none; opacity: 0; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude; }
 .card .ring b { position: absolute; left: 50%; top: 50%; width: 240%; aspect-ratio: 1; translate: -50% -50%; background: conic-gradient(from 0deg, transparent 0deg, transparent 240deg, rgba(215,242,74,0.35) 305deg, #d7f24a 352deg, transparent 360deg); will-change: transform; }
 
 /* El problema: títulos en blanco y un toque sutil de verde en cada contenedor */
@@ -1237,6 +1242,9 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .mf-label::before { transform: scaleX(var(--lw, 1)); transform-origin: right; }
 .mf-label::after { transform: scaleX(var(--lw, 1)); transform-origin: left; }
 .mf-net::before { opacity: var(--bo, 1); }
+/* títulos grandes: cada palabra sube y aparece al llegar (la clase la pone v2.js); lo mueve la placa de video */
+.is-split.por-entrar .w { opacity: 0; transform: translateY(40%); }
+.is-split.entra .w { opacity: 1; transform: none; transition: opacity 1.25s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--i) * 70ms), transform 1.25s cubic-bezier(0.23, 1, 0.32, 1) calc(var(--i) * 70ms); }
 
 /* ===== Fluidez: paneles con fondo barato (el degradado no depende del ancho, así no se repinta mientras crece) ===== */
 .sg-row .sg:nth-child(n) { background-image: none; background-color: #0c0c0c; box-shadow: none; transition: flex-grow 0.7s var(--ease), border-color 0.5s ease; }
@@ -1702,6 +1710,12 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.prob-head .tiny:first
 .ampli-btn svg.ampli-shadow { position: absolute; left: 0; top: 0; width: 100%; height: auto; transform: translateY(6px) !important; filter: brightness(0) blur(6px); opacity: 0.6; pointer-events: none; animation: none !important; }
 .ampli-shadow * { animation: none !important; transition: none !important; }
 .ampli-btn.has-shadow > svg:not(.ampli-shadow) { position: relative; }
+/* logo de Ampli en láminas (las arma v2.js): el punto de apoyo de cada barra es el centro de su base, medido sobre el dibujo completo */
+.ampli-capas { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 180 / 190; pointer-events: none; }
+.ampli-capas svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.ampli-capas .l-b { transform-box: border-box; }
+.ampli-capas .l-b1 { transform-origin: 26.111% 60%; } .ampli-capas .l-b2 { transform-origin: 43.333% 68.421%; }
+.ampli-capas .l-b3 { transform-origin: 59.444% 73.158%; } .ampli-capas .l-b4 { transform-origin: 77.778% 91.053%; }
 .sg-row .sg::after { will-change: auto; }
 .sg.is-open::before { opacity: 0; }
 @media (min-width: 861px) { .sg.is-open::before { animation: sgFlash 0.6s ease-out 1 backwards !important; } }

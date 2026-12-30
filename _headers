@@ -35,3 +35,12 @@
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /diagnostico/img/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+
+# Simulación en 3D: la librería y la tipografía no cambian. Su propio código queda con la regla por defecto, igual que las páginas
+/simulacion/three/*
+  Cache-Control: public, max-age=31536000, immutable
+/simulacion/fuentes/*
+  Cache-Control: public, max-age=31536000, immutable
+# Videos y fotos de "Lo que construimos" y de los casos
+/soluciones/*
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400

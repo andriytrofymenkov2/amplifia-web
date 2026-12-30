@@ -15,6 +15,8 @@ var css='\
 .px-e .tb{display:grid;grid-template-columns:1.2fr repeat(4,1fr);margin:1cqw -2cqw 0 -2.2cqw;padding-bottom:.8cqw}.px-e .tb>*{padding:.85cqw 2cqw;text-align:right;font-weight:500;border-bottom:1px solid #eef0f2}.px-e .tb>:nth-child(5n+1){text-align:left}.px-e .tb>b{background:#f3f4f6;font-weight:600}\
 .px-n{display:block;height:auto!important;width:100%;bottom:auto!important;font-family:Inter,"Segoe UI",sans-serif;letter-spacing:-.01em}.px-n text{text-shadow:none}\
 .sisv .dv,.sisv .inf{display:contents}\
+.ensayo *{animation:none!important;transition:none!important}\
+.stage.espera .view.on{animation:none!important;opacity:.001}\
 .sis .sl-c .sl-b::before{filter:none}.sis .sl-c>div::before{background-size:var(--bs,cover);background-position:0 0}.sis .sl-c .sl-b::after{display:none}\
 .cs .sl-lap{grid-column:1;width:100%!important;max-width:none}\
 @media (min-width:861px){.main.sisv{gap:3.5vw}}\
@@ -104,7 +106,7 @@ var WART={"w-burger": "<svg viewBox=\"0 0 200 160\"><ellipse cx=\"100\" cy=\"150
 function webMock(p){var c=WSITE[p.id]||WSITE['pedidos'];return '<div class="scr ws ws-'+c.t+'"><div class="wnav"><b>'+p.s+'</b><span>Inicio</span><span>'+c.st[0][0]+'</span><span>'+c.st[1][0]+'</span><u>'+c.ctas[0]+'</u></div><div class="whero"><div class="wtxt"><small>'+p.g.split(' · ')[1]+'</small><h4>'+p.hl.replace(/(\S+)$/,'<em>$1</em>')+'</h4><p>'+p.lead+'</p><div class="wbt"><u>'+c.ctas[0]+'</u><u class="o">'+c.ctas[1]+'</u></div></div><div class="wart">'+WART[p.id]+'</div></div><div class="wstrip">'+c.st.map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div></div>'}
 
 function mock(p){
- if(p.vid)return '<div class="scr shot"><video src="'+p.vid+'.mp4" poster="'+p.vid+'.jpg" muted loop autoplay playsinline aria-label="Simulación en 3D: '+p.n+'"></video></div>';
+ if(p.vid)return '<div class="scr shot"><video src="'+p.vid+'.mp4?v=2" poster="'+p.vid+'.jpg?v=2" muted loop autoplay playsinline aria-label="Simulación en 3D: '+p.n+'"></video></div>';
  if(p.yt)return '<div class="scr" style="background:#000"><iframe src="https://www.youtube-nocookie.com/embed/'+p.yt+'?rel=0" title="Video del caso" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="width:100%;height:100%;border:0;display:block"></iframe></div>';
  if(p.k==="trab"&&p.ph)return '<div class="scr slide">'+p.ph.map(function(x,i){return '<img class="'+(i?'':'on')+'" src="'+x+'" alt="" decoding="async">'}).join('')+(p.ph.length>1?'<div class="sdots">'+p.ph.map(function(x,i){return '<i class="'+(i?'':'on')+'"></i>'}).join('')+'</div>':'')+'</div>';
  if(SHOT[p.id])return '<div class="scr shot"><img src="'+SHOT[p.id]+'" alt="'+p.n+'" loading="lazy" decoding="async"></div>';
@@ -257,15 +259,22 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape"&&lb.classLis
  function bubPos(){var on=blks.filter(function(e){return e.classList.contains("on")})[0];if(!on)return;var oi=blks.indexOf(on);if(oi!==bubI){bub.classList.toggle("izq",oi<bubI);bubI=oi}bub.style.left=on.offsetLeft+"px";bub.style.right=(blkBox.clientWidth-on.offsetLeft-on.offsetWidth)+"px";bdesc.textContent=on.dataset.d;if(blkBox.scrollWidth>blkBox.clientWidth)blkBox.scrollTo({left:on.offsetLeft-blkBox.clientWidth/2+on.offsetWidth/2,behavior:"smooth"})}
  window.addEventListener("resize",bubPos);if(window.ResizeObserver)new ResizeObserver(bubPos).observe(blkBox);
  [].slice.call(R.querySelectorAll(".sl-p,.dock")).forEach(function(el){function u(){el.classList.toggle("end",el.scrollLeft+el.clientWidth>=el.scrollWidth-10)}el.addEventListener("scroll",u,{passive:true});u();if(window.ResizeObserver)new ResizeObserver(u).observe(el)});
- function open(b){var oi=blks.findIndex(function(e){return e.dataset.b===cur}),ni=blks.findIndex(function(e){return e.dataset.b===b});R.querySelector(".stage").style.setProperty("--dir",ni<oi?-1:1);cur=b;blks.forEach(function(e){e.classList.toggle("on",e.dataset.b===b)});bubPos();views.forEach(function(e){e.classList.toggle("on",e.dataset.v===b)});var ya=false;Object.keys(rots).forEach(function(k){if(rots[k].live(k===b))ya=true});if(!ya&&b!=="trab"){var r=rots[b];r.go(r.get())}simVid(b==="sim")}
+ function open(b){if(!started){started=true;suelta()}var oi=blks.findIndex(function(e){return e.dataset.b===cur}),ni=blks.findIndex(function(e){return e.dataset.b===b});R.querySelector(".stage").style.setProperty("--dir",ni<oi?-1:1);cur=b;blks.forEach(function(e){e.classList.toggle("on",e.dataset.b===b)});bubPos();views.forEach(function(e){e.classList.toggle("on",e.dataset.v===b)});var ya=false;Object.keys(rots).forEach(function(k){if(rots[k].live(k===b))ya=true});if(!ya&&b!=="trab"){var r=rots[b];r.go(r.get())}simVid(b==="sim")}
  /* el video de la simulación corre solo mientras se ve; con "reducir movimiento" queda la imagen fija */
  function simVid(on){var v=R.querySelector('.view[data-v="sim"] video');if(!v)return;v.muted=true;if(on&&!matchMedia("(prefers-reduced-motion:reduce)").matches){var p=v.play();if(p)p.catch(function(){})}else{v.autoplay=false;v.pause()}}
  blks.forEach(function(e){e.addEventListener("click",function(){open(e.dataset.b)})});
- var sec=R.querySelector(".sec"),started=false;new IntersectionObserver(function(es){var on=es[0].isIntersecting;if(on&&!started){started=true;open("plat")}else if(started){Object.keys(rots).forEach(function(k){rots[k].live(on&&k===cur)});simVid(on&&cur==="sim")}},{threshold:.15}).observe(R.querySelector(".stage"));
+ /* la primera pestaña se arma detrás de la pantalla de carga (la llama v2.js), invisible y con su alto final. Antes se armaba al llegar: la página crecía
+    y se volvía a medir entera en pleno movimiento. Al llegar solo se enciende el botón y corre la misma animación de entrada. */
+ var sec=R.querySelector(".sec"),stg=R.querySelector(".stage"),started=false,armada=false;
+ function suelta(){stg.classList.remove("espera");bdesc.style.visibility=""}
+ window.__saArma=function(){if(started||armada)return;armada=true;stg.style.setProperty("--dir",1);stg.classList.add("espera");bdesc.style.visibility="hidden";bdesc.textContent=blks.filter(function(e){return e.dataset.b==="plat"})[0].dataset.d;views.forEach(function(e){e.classList.toggle("on",e.dataset.v==="plat")});rots.plat.live(true)};
+ function llega(){if(!armada)return open("plat");started=true;blks.forEach(function(e){e.classList.toggle("on",e.dataset.b==="plat")});bubPos();suelta()}
+ new IntersectionObserver(function(es){var on=es[0].isIntersecting;if(on&&!started){llega()}else if(started){Object.keys(rots).forEach(function(k){rots[k].live(on&&k===cur)});simVid(on&&cur==="sim")}},{threshold:.15}).observe(R.querySelector(".stage"));
  /* brillo de fondo: en pausa cuando la sección no está a la vista */
  var gl=[].slice.call(R.querySelectorAll(".glow"));if(gl.length)new IntersectionObserver(function(es){var on=es[es.length-1].isIntersecting;gl.forEach(function(g){g.style.animationPlayState=on?"":"paused"})},{rootMargin:"20% 0px 20% 0px"}).observe(sec);
 }
 
-if(window.ResizeObserver){var _rt=0;new ResizeObserver(function(){clearTimeout(_rt);_rt=setTimeout(function(){if(window.ScrollTrigger)ScrollTrigger.refresh()},300)}).observe(R.querySelector(".sec"))}
+/* si la sección cambia de alto, se vuelven a medir las posiciones de la página (el primer aviso es el alto inicial: ya se mide al armarla) */
+if(window.ResizeObserver){var _rt=0,_al=0;new ResizeObserver(function(es){var h=Math.round(es[0].contentRect.height),ini=!_al;if(h===_al)return;_al=h;if(ini||document.body.classList.contains("is-loading"))return;clearTimeout(_rt);_rt=setTimeout(function(){if(window.ScrollTrigger)ScrollTrigger.refresh()},300)}).observe(R.querySelector(".sec"))}
 
 })();

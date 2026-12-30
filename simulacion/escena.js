@@ -1,14 +1,14 @@
 /* Ambiente de la planta: nave, piso, luz de día y de noche, y efectos de imagen. */
 import * as T from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { OutputShader } from 'three/addons/shaders/OutputShader.js';
 import { Reflector } from 'three/addons/objects/Reflector.js';
+import { crearLote } from './lote.js';
 
 export function crearEscena({ R, S, cam, orb, mat, caja, cil, Pila, MT }) {
-  let noche = false, nivel = 2, comp = null, gtao = null, bloom = null, W = 1, H = 1;
+  const lote = crearLote(S); let noche = false, nivel = 2, escala = 1, lz = null, fin = null, gtao = null, bloom = null, W = 1, H = 1;
   const DIA = { fondo: 0xdbeaf5, sol: 0xffeccf, solI: 3.9, env: .42, ventana: 0xdff0ff, ventanaI: 1.05, lampara: 1.1, bloom: .1, expo: 1.1 };
   const NOCHE = { fondo: 0x0d141c, sol: 0x8fb4ff, solI: .38, env: .1, ventana: 0x1b3450, ventanaI: .55, lampara: 5, bloom: .42, expo: 1.12 };
   S.background = new T.Color(DIA.fondo); S.fog = new T.Fog(DIA.fondo, 120, 330);
@@ -32,7 +32,7 @@ export function crearEscena({ R, S, cam, orb, mat, caja, cil, Pila, MT }) {
   const afueraM = new T.MeshBasicMaterial({ color: DIA.fondo }), afuera = new T.Mesh(new T.CircleGeometry(600, 48), afueraM); afuera.rotation.x = -Math.PI / 2; afuera.position.y = -.42; S.add(afuera);
   const penumbra = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ transparent: true, depthWrite: false, color: 0x1a2735, opacity: .5, alphaMap: new T.CanvasTexture(lienzo2(256, 256, g => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); g.filter = 'blur(17px)'; g.fillStyle = '#fff'; g.fillRect(34, 34, 188, 188); })) })); penumbra.rotation.x = -Math.PI / 2; penumbra.position.y = -.4; S.add(penumbra);
   /* reflejo suave: la escena espejada, desenfocada, más fuerte cuanto más rasante es la mirada */
-  let espejo = null;
+  let espejo = null, refleja = null;
   const SH = { name: 'Reflejo', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null }, fuerza: { value: .5 }, ruido: { value: null } },
     vertexShader: `uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vP; void main(){ vUv = textureMatrix * vec4(position,1.); vec4 w = modelMatrix*vec4(position,1.); vP = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
     fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D ruido; uniform float fuerza; uniform vec3 color; varying vec4 vUv; varying vec3 vP;
@@ -63,8 +63,8 @@ export function crearEscena({ R, S, cam, orb, mat, caja, cil, Pila, MT }) {
     for (let i = 0; i < tramos; i++) { const x = x0 + (i + .5) * a; for (const y of P.slice(1)) for (const d of [-f / 2, f / 2]) k.p(naranja, B(a - .1, .13, .06), x, y - .07, z + d); for (const y of P) for (const s of [-.64, .64]) { if (az() < .13) continue; k.p(MT.madera, B(1.1, .12, 1.0), x + s, y + .06, z); const h = .55 + az() * .6, m = limpio && az() < .55 ? celeste : carton[az() * 4 | 0]; if (az() < .4) k.p(m, B(1.02, h, .94), x + s, y + .12 + h / 2, z); else { const h2 = h / 2 - .01; for (const l of [0, 1]) for (const q of [-.26, .26]) for (const w of [-.24, .24]) k.p(l && az() < .2 ? carton[1] : m, B(.5, h2, .46), x + s + q, y + .12 + h2 / 2 + l * (h2 + .012), z + w); } } } }
   const borra = g => g.traverse(e => { if (e.geometry && !e.userData.ajeno) e.geometry.dispose(); });
   let caja3 = null;
-  function haceNave(M, mp, matZona, andon, marca) {
-    borra(nave); nave.clear(); techo.clear(); nave.add(techo); lados = []; if (espejo) { espejo.dispose?.(); espejo = null; } sem = 7; const limpio = M.ambiente === 'limpio', com = M.ambiente === 'comercio', ofi = M.ambiente === 'oficina', fab = !com && !ofi;
+  function haceNave(M, mp, matZona, andon) {
+    lote.renueva(); borra(nave); nave.clear(); techo.clear(); nave.add(techo); lados = []; if (espejo) { espejo.dispose?.(); espejo = null; } sem = 7; const limpio = M.ambiente === 'limpio', com = M.ambiente === 'comercio', ofi = M.ambiente === 'oficina', fab = !com && !ofi;
     pisoM.color.set(ofi ? 0xcbb08a : com ? 0xe6e3dc : limpio ? 0xc9d5dd : 0xb2b7b9); pisoM.roughness = ofi ? .7 : com ? .42 : limpio ? .5 : .82; matZona.color.set(limpio ? 0x1f86d6 : 0xe8b41c); franja.color.set(ofi ? 0x6f8796 : com ? 0xb9bfc4 : 0x7f8b95); postes = fab;
     const G = 4.4, mg = fab ? 0 : 3, i0 = mp.x0 - 1 + mg, i1 = mp.x0 + mp.W - mg, j0 = mp.z0 - 1 + mg, j1 = mp.z0 + mp.H - mg * .6, x0 = i0 - G, x1 = i1 + G, z0 = j0 - G, z1 = j1 + 1.6, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, w = x1 - x0, d = z1 - z0; caja3 = { x0, x1, z0, z1, cx, cz, w, d };
     pisoEn(w, d, cx, cz, pisoM, 0); const los = new T.Mesh(B(w + .5, .4, d + .5), ladoLosa); los.position.set(cx, -.21, cz); nave.add(los); penumbra.scale.set((w + .5) * 1.36, (d + .5) * 1.36, 1); penumbra.position.set(cx, -.4, cz);
@@ -86,24 +86,46 @@ export function crearEscena({ R, S, cam, orb, mat, caja, cil, Pila, MT }) {
     /* cabriadas y luminarias: se ven al bajar la cámara */
     { const k = new Pila(), n = Math.max(2, Math.round(w / 6)), p = w / n; for (let i = 0; i <= n; i++) { const x = x0 + i * p; for (const y of [ALTO + .3, ALTO + 1.2]) k.p(colu, B(.12, .12, d), x, y, cz); for (let z = z0; z < z1 - .1; z += 2) { const q = Math.min(2, z1 - z); k.p(colu, B(.06, .06, Math.hypot(q, .9)), x, ALTO + .75, z + q / 2, (Math.round((z - z0) / 2) % 2 ? 1 : -1) * Math.atan2(.9, q)); } } for (let i = 0; i < n; i++) for (let z = z0 + 4; z < z1 - 2; z += 6) k.p(lampM, B(2.4, .07, .34), x0 + (i + .5) * p, ALTO - .15, z).p(colu, B(2.5, .06, .44), x0 + (i + .5) * p, ALTO - .08, z); for (let z = z0 + 4; z < z1 - 2; z += 6) k.p(colu, B(w, .08, .08), cx, ALTO + .2, z); k.fin(techo); techo.children.forEach(e => { e.castShadow = false; }); }
     andon.scale.setScalar(aw / 12); andon.position.set(ax, 4.35, z0 + .62); const marcoA = new T.Mesh(B(aw + .3, aw * .375 + .3, .16), MT.negro); marcoA.position.set(ax, 4.35, z0 + .5); if (fab) nave.add(andon, marcoA);
-    { const s = Math.max(.55, Math.min(1.5, w / 34)); marca.scale.setScalar(s); marca.position.set(cx, fab ? ALTO + 1.1 * s : 3.9, z0 + (fab ? .1 : .45)); nave.add(marca); }
     /* luz */
     const r = Math.hypot(w, d) / 2 + 1; sol.target.position.set(cx, 0, cz); sol.position.set(cx - r * .62, r * 1.45, cz + r * .72); Object.assign(sol.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: .5, far: r * 4 }); sol.shadow.camera.updateProjectionMatrix();
     focos.forEach(f => { S.remove(f, f.target); f.dispose(); }); focos.length = 0; const nx = Math.max(1, Math.min(5, Math.round(w / 11))), nz = d > 22 ? 2 : 1; for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { const f = new T.SpotLight(0xffdfb0, 0, 0, .86, 1, 1.6), x = x0 + (i + .5) * w / nx, z = z0 + (j + .5) * d / nz; f.position.set(x, 9.5, z); f.target.position.set(x, 0, z); f.visible = false; focos.push(f); S.add(f, f.target); }
     haceEspejo(); luz();
   }
-  function haceEspejo() { if (espejo) { nave.remove(espejo); espejo.geometry.dispose(); espejo.getRenderTarget().dispose(); espejo.material.dispose(); espejo = null; } if (nivel < 2 || !caja3) return; const k = Math.min(1, 1100 / Math.max(W, H)); espejo = new Reflector(new T.PlaneGeometry(caja3.w - .1, caja3.d - .1), { textureWidth: Math.max(256, W * k | 0), textureHeight: Math.max(256, H * k | 0), clipBias: .002, multisample: 0, shader: SH }); espejo.material.transparent = true; espejo.material.depthWrite = false; espejo.material.polygonOffset = true; espejo.material.polygonOffsetFactor = -3; espejo.material.uniforms.ruido.value = pisoM.roughnessMap; espejo.rotation.x = -Math.PI / 2; espejo.position.set(caja3.cx, .013, caja3.cz); espejo.renderOrder = -1; nave.add(espejo); luz(); }
+  function haceEspejo() { if (espejo) { nave.remove(espejo); espejo.geometry.dispose(); espejo.getRenderTarget().dispose(); espejo.material.dispose(); espejo = null; } if (nivel < 2 || !caja3) return; const k = Math.min(1, 1100 / Math.max(W, H)); espejo = new Reflector(new T.PlaneGeometry(caja3.w - .1, caja3.d - .1), { textureWidth: Math.max(256, W * k | 0), textureHeight: Math.max(256, H * k | 0), clipBias: .002, multisample: 0, shader: SH }); espejo.material.transparent = true; espejo.material.depthWrite = false; espejo.material.polygonOffset = true; espejo.material.polygonOffsetFactor = -3; espejo.material.uniforms.ruido.value = pisoM.roughnessMap; espejo.rotation.x = -Math.PI / 2; espejo.position.set(caja3.cx, .013, caja3.cz); espejo.renderOrder = -1; refleja = espejo.onBeforeRender; espejo.onBeforeRender = () => { }; nave.add(espejo); rehacer = 3; luz(); }
   function luz() { const L = noche ? NOCHE : DIA; S.background.set(L.fondo); S.fog.color.set(L.fondo); afueraM.color.set(L.fondo); sol.color.set(L.sol); sol.intensity = L.solI; S.environmentIntensity = L.env; cielo.intensity = noche ? .07 : .34; ventana.emissive.set(L.ventana); ventana.emissiveIntensity = L.ventanaI; lampM.emissiveIntensity = L.lampara; R.toneMappingExposure = L.expo; penumbra.material.opacity = noche ? .8 : .34; penumbra.material.color.set(noche ? 0x000000 : 0x24384c); for (const f of focos) { f.visible = noche; f.intensity = noche ? 88 : 0; } if (bloom) bloom.strength = L.bloom; if (espejo) espejo.material.uniforms.fuerza.value = noche ? .62 : .5; }
   /* ---------- imagen final ---------- */
-  function haceComp() {
-    if (comp) { comp.passes.forEach(p => p.dispose?.()); comp.renderTarget1.dispose(); comp.renderTarget2.dispose(); comp = gtao = bloom = null; } if (!nivel) return;
-    const pr = R.getPixelRatio(); comp = new EffectComposer(R, new T.WebGLRenderTarget(W * pr, H * pr, { type: T.HalfFloatType, samples: 4 })); comp.setPixelRatio(pr); comp.setSize(W, H); comp.addPass(new RenderPass(S, cam));
-    if (nivel === 2) { gtao = new GTAOPass(S, cam, W, H, { minFilter: T.NearestFilter }); gtao.updateGtaoMaterial({ radius: .8, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 12, distanceFallOff: 1 }); gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 12 }); gtao.blendIntensity = .85; const o = gtao.overrideVisibility.bind(gtao); gtao.overrideVisibility = () => { o(); S.traverse(e => { if (e.isMesh && e.material && (e.material.transparent || e.material.visible === false)) e.visible = false; }); }; comp.addPass(gtao); }
-    bloom = new UnrealBloomPass(new T.Vector2(W / 2, H / 2), .1, .55, .92); comp.addPass(bloom); comp.addPass(new OutputPass()); luz();
+  /* La escena se dibuja entera en cada cuadro. Lo más pesado casi no cambia de un cuadro al otro (la sombra, el reflejo del piso, el sombreado de contacto y el resplandor): se rehace por turnos, y todo se suma en un solo paso final. */
+  const FINAL = OutputShader.fragmentShader.replace('varying vec2 vUv;', 'varying vec2 vUv; uniform sampler2D tContacto; uniform sampler2D tBrillo;').replace('gl_FragColor = texture2D( tDiffuse, vUv );', `gl_FragColor = texture2D( tDiffuse, vUv );
+			#ifdef CONTACTO
+				gl_FragColor.rgb *= mix( vec3( 1. ), texture2D( tContacto, vUv ).rgb, .85 );
+			#endif
+			#ifdef BRILLO
+				vec4 br = texture2D( tBrillo, vUv ); gl_FragColor.rgb += br.rgb * br.a;
+			#endif`);
+  const v = new T.Vector3(), med = new T.Vector2(), camA = new T.Matrix4(), proA = new T.Matrix4(); let turno = 0, rehacer = 4; R.shadowMap.autoUpdate = false;
+  function haceFinal() {
+    for (const o of [lz, gtao, bloom, fin && fin.material, fin]) if (o) o.dispose(); lz = gtao = bloom = null; const { x: w, y: h } = R.getDrawingBufferSize(med); lz = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, samples: 4 });
+    if (nivel === 2) { gtao = new GTAOPass(S, cam, w >> 1, h >> 1); gtao.updateGtaoMaterial({ radius: .8, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 12, distanceFallOff: 1 }); gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 12 }); }
+    if (nivel) bloom = new UnrealBloomPass(new T.Vector2(w, h), .1, .55, .92);
+    fin = new FullScreenQuad(new T.RawShaderMaterial({ defines: { SRGB_TRANSFER: '', ACES_FILMIC_TONE_MAPPING: '', ...(gtao && { CONTACTO: '' }), ...(bloom && { BRILLO: '' }) }, uniforms: { tDiffuse: { value: lz.texture }, tContacto: { value: gtao && gtao.pdRenderTarget.texture }, tBrillo: { value: bloom && bloom.renderTargetsHorizontal[0].texture }, toneMappingExposure: { value: 1 } }, vertexShader: OutputShader.vertexShader, fragmentShader: FINAL, depthTest: false, depthWrite: false })); rehacer = 4; luz();
   }
-  function tam(w, h) { W = Math.max(1, w); H = Math.max(1, h); R.setPixelRatio(Math.min(devicePixelRatio, nivel === 2 ? 1.75 : nivel ? 1.5 : 1.25)); R.setSize(W, H, false); if (comp) { comp.setPixelRatio(R.getPixelRatio()); comp.setSize(W, H); } if (espejo) { const k = Math.min(1, 1100 / Math.max(W, H)); espejo.getRenderTarget().setSize(Math.max(256, W * k | 0), Math.max(256, H * k | 0)); } }
-  function calidad(n) { nivel = n; sol.shadow.mapSize.setScalar(n === 2 ? 4096 : n ? 2048 : 1024); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } tam(W, H); haceComp(); haceEspejo(); }
-  const v = new T.Vector3();
-  function render() { for (const l of lados) { const s = v.copy(cam.position).sub(l.p).dot(l.n) > .3; l.g.visible = s; l.c.visible = !s; } techo.visible = cam.position.y < 6.8 && caja3 && cam.position.x > caja3.x0 && cam.position.x < caja3.x1 && cam.position.z < caja3.z1; if (gtao) { const q = cam.position.distanceTo(orb.target); gtao.gtaoMaterial.uniforms.radius.value = Math.max(.35, Math.min(1.5, q * .022)); } if (comp) comp.render(); else R.render(S, cam); }
-  return { sol, nave, haceNave, tam, calidad, render, noche: b => { noche = b; luz(); }, get nivel() { return nivel; }, get caja() { return caja3; } };
+  function contacto() { const g = gtao, u = g.gtaoMaterial.uniforms; u.radius.value = Math.max(.35, Math.min(1.5, cam.position.distanceTo(orb.target) * .022));
+    g.overrideVisibility(); S.traverse(e => { if (e.isMesh && e.material && (e.material.transparent || e.material.visible === false)) e.visible = false; }); g.renderOverride(R, g.normalMaterial, g.normalRenderTarget, 0x7777ff, 1); g.restoreVisibility();
+    u.cameraNear.value = cam.near; u.cameraFar.value = cam.far; u.cameraProjectionMatrix.value.copy(cam.projectionMatrix); u.cameraProjectionMatrixInverse.value.copy(cam.projectionMatrixInverse); u.cameraWorldMatrix.value.copy(cam.matrixWorld); g.renderPass(R, g.gtaoMaterial, g.gtaoRenderTarget, 0xffffff, 1);
+    g.pdMaterial.uniforms.cameraProjectionMatrixInverse.value.copy(cam.projectionMatrixInverse); g.renderPass(R, g.pdMaterial, g.pdRenderTarget, 0xffffff, 1); }
+  function brillo() { const b = bloom, X = b.renderTargetsHorizontal, Y = b.renderTargetsVertical, pasa = (m, t) => { b.fsQuad.material = m; R.setRenderTarget(t); b.fsQuad.render(R); }; b.highPassUniforms.tDiffuse.value = lz.texture; b.highPassUniforms.luminosityThreshold.value = b.threshold; pasa(b.materialHighPassFilter, b.renderTargetBright);
+    let de = b.renderTargetBright; for (let i = 0; i < b.nMips; i++) { const m = b.separableBlurMaterials[i], u = m.uniforms; u.colorTexture.value = de.texture; u.direction.value = UnrealBloomPass.BlurDirectionX; pasa(m, X[i]); u.colorTexture.value = X[i].texture; u.direction.value = UnrealBloomPass.BlurDirectionY; pasa(m, Y[i]); de = Y[i]; }
+    const u = b.compositeMaterial.uniforms; u.bloomStrength.value = b.strength; u.bloomRadius.value = b.radius; u.bloomTintColors.value = b.bloomTintColors; pasa(b.compositeMaterial, X[0]); }
+  function tam(w, h) { W = Math.max(1, w); H = Math.max(1, h); R.setPixelRatio(Math.min(devicePixelRatio, nivel === 2 ? 1.75 : nivel ? 1.5 : 1.25) * escala); R.setSize(W, H, false); if (lz) { const { x, y } = R.getDrawingBufferSize(med); lz.setSize(x, y); if (gtao) gtao.setSize(x >> 1, y >> 1); if (bloom) bloom.setSize(x, y); } if (espejo) { const k = Math.min(1, 1100 / Math.max(W, H)); espejo.getRenderTarget().setSize(Math.max(256, W * k | 0), Math.max(256, H * k | 0)); } rehacer = 4; }
+  function calidad(n, q = 1) { nivel = n; escala = q; sol.shadow.mapSize.setScalar(n === 2 ? 4096 : n ? 2048 : 1024); if (sol.shadow.map) { sol.shadow.map.dispose(); sol.shadow.map = null; } tam(W, H); haceFinal(); haceEspejo(); }
+  function render() {
+    for (const l of lados) { const s = v.copy(cam.position).sub(l.p).dot(l.n) > .3; l.g.visible = s; l.c.visible = !s; } techo.visible = cam.position.y < 6.8 && caja3 && cam.position.x > caja3.x0 && cam.position.x < caja3.x1 && cam.position.z < caja3.z1;
+    cam.updateMatrixWorld(); lote.junta(); S.matrixWorldAutoUpdate = false; const mueve = !camA.equals(cam.matrixWorld) || !proA.equals(cam.projectionMatrix), todo = rehacer > 0; camA.copy(cam.matrixWorld); proA.copy(cam.projectionMatrix); if (todo) rehacer--;
+    turno = (turno + 1) % 4; if (todo || turno % 2 === 0) R.shadowMap.needsUpdate = true;
+    if (espejo && (todo || turno === 3)) refleja.call(espejo, R, S, cam);
+    R.setRenderTarget(lz); R.render(S, cam);
+    if (gtao && (todo || mueve || turno === 1)) contacto(); if (bloom && (todo || turno === 3)) brillo();
+    fin.material.uniforms.toneMappingExposure.value = R.toneMappingExposure; R.setRenderTarget(null); fin.render(R); S.matrixWorldAutoUpdate = true;
+  }
+  return { sol, nave, haceNave, tam, calidad, render, noche: b => { noche = b; rehacer = 3; luz(); }, otra: () => { rehacer = 3; }, get escala() { return escala; }, get nivel() { return nivel; }, get caja() { return caja3; } };
 }

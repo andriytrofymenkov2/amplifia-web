@@ -17,33 +17,38 @@
   var cuna = ""; for (var w = 0; w < 18; w++) { var a0 = (-90 - w * 1.8) * Math.PI / 180, a1 = (-90 - (w + 1) * 1.8 - .1) * Math.PI / 180; cuna += '<path d="M0 0L' + Math.cos(a0) * R + " " + Math.sin(a0) * R + "A" + R + " " + R + " 0 0 0 " + Math.cos(a1) * R + " " + Math.sin(a1) * R + 'Z" fill-opacity="' + (.52 * Math.pow(1 - w / 18, 1.6)).toFixed(3) + '"/>'; }
   svg.innerHTML = s + '<g class="fig"><path class="f"/></g><g class="haz">' + cuna + '<line y2="-' + R + '"/></g><circle class="aro" r="' + R + '"/>' + areas.map(function () { return '<circle class="onda" r="0"/><circle class="pto" r="0"/>'; }).join("");
   var fig = svg.querySelector(".f"), haz = svg.querySelector(".haz"), pts = svg.querySelectorAll(".pto"), ondas = svg.querySelectorAll(".onda"), txt = svg.querySelectorAll("text"), num = -1;
+  /* solo se escribe lo que cambió: antes se reescribían las 36 piezas en cada cuadro, aunque el dibujo estuviera quieto */
+  function pon(el, k, v) { v = String(v); if (el["_" + k] !== v) { el["_" + k] = v; el.setAttribute(k, v); } }
+  function est(el, k, v) { v = String(v); if (el["_" + k] !== v) { el["_" + k] = v; el.style.setProperty(k, v); } }
   /* g = grados que ya recorrió el haz */
   function pinta(v, g, gir) {
     var d = "M0 0", k = Math.min(N, Math.floor(g / G) + 1), i, p, q, f;
     for (i = 0; i < k; i++) { p = pt(i, v[i] / 100 * R); d += "L" + p[0].toFixed(1) + " " + p[1].toFixed(1); }
     if (g >= 360) d = d.replace("M0 0L", "M");
     else { f = g / G - (k - 1); p = pt(k - 1, v[k - 1] / 100 * R); q = pt(k % N, v[k % N] / 100 * R); d += "L" + (p[0] + (q[0] - p[0]) * f).toFixed(1) + " " + (p[1] + (q[1] - p[1]) * f).toFixed(1); }
-    fig.setAttribute("d", d + "Z");
+    pon(fig, "d", d + "Z");
     for (i = 0; i < N; i++) {
       var e = Math.max(0, Math.min(1, (g - i * G) / 26)), on = g >= i * G, cerca = on && gir && g - i * G < 48; p = pt(i, v[i] / 100 * R);
-      pts[i].setAttribute("cx", p[0]); pts[i].setAttribute("cy", p[1]); pts[i].setAttribute("r", on ? 4.5 + 4.5 * Math.sin(Math.min(1, e) * Math.PI) : 0);
-      ondas[i].setAttribute("cx", p[0]); ondas[i].setAttribute("cy", p[1]); ondas[i].setAttribute("r", on ? 5 + e * 20 : 0); ondas[i].style.opacity = on ? 1 - e : 0;
-      txt[i].setAttribute("class", cerca ? "ya" : on ? "vio" : "");
+      pon(pts[i], "cx", p[0]); pon(pts[i], "cy", p[1]); pon(pts[i], "r", on ? 4.5 + 4.5 * Math.sin(Math.min(1, e) * Math.PI) : 0);
+      pon(ondas[i], "cx", p[0]); pon(ondas[i], "cy", p[1]); pon(ondas[i], "r", on ? 5 + e * 20 : 0); est(ondas[i], "opacity", on ? 1 - e : 0);
+      pon(txt[i], "class", cerca ? "ya" : on ? "vio" : "");
     }
     if (k !== num) { num = k; cuenta.innerHTML = "<b>" + k + "</b><span>" + (k === 1 ? "área" : "áreas") + " de<br>tu empresa</span>"; }
   }
-  var n = 0, t0 = 0, vis = false, raf = 0;
+  var n = 0, t0 = 0, vis = false, raf = 0, espera = 0;
   function cuadro(t) {
     raf = 0; if (!vis) return; if (!t0) t0 = t;
     var u = (t - t0) / 1000, g = Math.min(360, u / VUELTA * 360), fin = u - VUELTA - QUIETO;
     pinta(perfiles[n], g, u < VUELTA + .3);
-    haz.setAttribute("transform", "rotate(" + g + ")"); haz.style.opacity = u < VUELTA ? Math.min(1, u * 4) : Math.max(0, 1 - (u - VUELTA) * 2.5);
-    svg.style.setProperty("--fig", fin > 0 ? Math.max(0, 1 - fin / SALE) : 1);
+    pon(haz, "transform", "rotate(" + g + ")"); est(haz, "opacity", u < VUELTA ? Math.min(1, u * 4) : Math.max(0, 1 - (u - VUELTA) * 2.5));
+    est(svg, "--fig", fin > 0 ? Math.max(0, 1 - fin / SALE) : 1);
     if (fin > SALE) { n = (n + 1) % perfiles.length; t0 = 0; }
-    raf = requestAnimationFrame(cuadro);
+    /* con el mapa completo y quieto no hay nada que dibujar: descansa hasta que toque cambiar de ejemplo */
+    if (fin < -.05 && u > VUELTA + .5) espera = setTimeout(function () { if (vis && !raf) raf = requestAnimationFrame(cuadro); }, -fin * 1000);
+    else raf = requestAnimationFrame(cuadro);
   }
   if (quieto) { pinta(perfiles[0], 360); haz.style.opacity = 0; }
-  else { pinta(perfiles[0], 0, true); new IntersectionObserver(function (e) { vis = e[0].isIntersecting; if (vis && !raf) { t0 = 0; raf = requestAnimationFrame(cuadro); } }, { threshold: .35 }).observe(svg); }
+  else { pinta(perfiles[0], 0, true); new IntersectionObserver(function (e) { vis = e[0].isIntersecting; if (vis && !raf) { clearTimeout(espera); t0 = 0; raf = requestAnimationFrame(cuadro); } }, { threshold: .35 }).observe(svg); }
 
   new IntersectionObserver(function (e) { document.body.classList.toggle("en-mapa", e[0].isIntersecting); }, { rootMargin: "-20% 0px -20% 0px" }).observe(document.getElementById("tu-mapa"));
 })();

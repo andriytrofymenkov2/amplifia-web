@@ -7,9 +7,7 @@
   var root = document.documentElement, body = document.body;
   if (!window.gsap || !window.ScrollTrigger) { root.classList.remove("js"); body.classList.remove("is-loading"); return; }
   gsap.registerPlugin(ScrollTrigger);
-  var HAS_SPLIT = !!window.SplitText;
-  if (HAS_SPLIT) gsap.registerPlugin(SplitText);
-  ScrollTrigger.config({ ignoreMobileResize: true });
+  ScrollTrigger.config({ ignoreMobileResize: true, autoRefreshEvents: "visibilitychange,resize" });
 
   var WA = "5491133278023", EMAIL = "grupoamplifia@gmail.com";
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -118,8 +116,9 @@
     scrollT = setTimeout(function () { scrolling = false; activeVids.forEach(function (v) { if (v._s === "play") { var p = v.play(); if (p && p.catch) p.catch(function () {}); unfreeze(v); } }); }, 140);
   }, { passive: true });
   function feed(trigger, vids, getF) {
-    if (reduce) return;
-    vids.forEach(function (v) { if (v && activeVids.indexOf(v) < 0) activeVids.push(v); });
+    vids = vids.filter(Boolean);
+    if (reduce || !vids.length) return;
+    vids.forEach(function (v) { if (activeVids.indexOf(v) < 0) activeVids.push(v); });
     /* cerca de la pantalla el video queda listo, pero solo decodifica cuando de verdad se ve */
     if ("IntersectionObserver" in window) vids.forEach(function (v) {
       if (!v) return;
@@ -140,14 +139,30 @@
   }
 
   /* ---------- texto: palabras con máscara ---------- */
-  function words(el, mask) {
-    if (!HAS_SPLIT) return [el];
-    /* sin máscara: nada recorta las letras (g, p, q, y, j, tildes). La palabra aparece con desvanecido + subida. */
-    return SplitText.create(el, { type: "words", wordsClass: "w" }).words;
+  /* pone cada palabra en su propia caja (sin máscara: nada recorta g, p, q, y, j ni las tildes) y deja el texto completo como etiqueta
+     para los lectores de pantalla. Hace lo mismo que la librería SplitText, que se cargaba solo para esto. */
+  function words(el) {
+    var out = [], nodos = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) nodos.push(w.currentNode);
+    var br = el.innerHTML.replace(/<br[^>]*>/g, " ").replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+    nodos.forEach(function (n) {
+      var f = document.createDocumentFragment();
+      n.nodeValue.split(/(\s+)/).forEach(function (t) {
+        if (!t) return;
+        if (/^\s+$/.test(t)) { f.appendChild(document.createTextNode(" ")); return; }
+        var d = document.createElement("div"); d.className = "w"; d.setAttribute("aria-hidden", "true"); d.style.cssText = "position:relative;display:inline-block"; d.textContent = t;
+        f.appendChild(d); out.push(d);
+      });
+      n.parentNode.replaceChild(f, n);
+    });
+    el.setAttribute("aria-label", br);
+    return out;
   }
 
   /* ---------- cabecera, riel y progreso según la sección ---------- */
   var railEl = $(".rail"), railN = $("#railN"), railT = $("#railT"), navLinks = $$(".nav a");
+  /* se ponen cuando la página ya está acomodada (los llama build) */
+  function vigias() {
   $$("[data-name]").forEach(function (s, i) {
     ScrollTrigger.create({
       trigger: s, start: "top 60px", end: "bottom 60px",
@@ -165,6 +180,12 @@
   /* el bloque de la entrevista vive dentro de Programas: Ampli cambia de frase al llegar y vuelve al subir */
   if ($("#entrevista")) ScrollTrigger.create({ trigger: "#entrevista", start: "top 60%", end: "bottom 60px",
     onToggle: function (self) { var id = self.isActive ? "entrevista" : (self.direction < 0 ? "proyectos" : null); if (id && id !== ampliShown) { ampliShown = id; ampliSay(id); } } });
+  gsap.to("#prog", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.2 } });
+  /* el botón de WhatsApp y las redes aparecen al pasar el inicio y quedan hasta el final (antes se apagaban en el último píxel de la página) */
+  ScrollTrigger.create({ trigger: "#hero", start: "bottom 60%",
+    onEnter: function () { $("#wa").classList.add("is-on"); $("#social").classList.add("is-on"); },
+    onLeaveBack: function () { $("#wa").classList.remove("is-on"); $("#social").classList.remove("is-on"); } });
+  }
   /* ---------- Ampli: dice una frase por sección (por ahora fijas; luego será un agente) ---------- */
   var AMPLI_LINES = {
     hero: "",
@@ -207,6 +228,17 @@
     $$("[id]", sh).forEach(function (e) { e.removeAttribute("id"); });
     $$(".a-pupil", sh).forEach(function (e) { e.classList.remove("a-pupil"); });
     ampliBtn.insertBefore(sh, sv); ampliBtn.classList.add("has-shadow");
+    /* cada barra del logo va en su propia lámina: al "hablar" las mueve la placa de video. Antes eran piezas de un mismo dibujo
+       y el navegador lo rehacía entero en cada cuadro durante 6,5 segundos, justo al llegar a cada sección. Mismo dibujo, mismo movimiento. */
+    var grupo = $(".a-pupil", sv), capas = document.createElement("span");
+    capas.className = "ampli-capas a-pupil l-mark"; capas.setAttribute("aria-hidden", "true");
+    $$("polygon", grupo).forEach(function (p) {
+      var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      s.setAttribute("viewBox", sv.getAttribute("viewBox")); s.setAttribute("class", p.getAttribute("class"));
+      if (!p.getAttribute("fill")) p.setAttribute("fill", "url(#lB)");
+      p.removeAttribute("class"); p.removeAttribute("opacity"); s.appendChild(p); capas.appendChild(s);
+    });
+    grupo.parentNode.removeChild(grupo); ampliBtn.insertBefore(capas, sv.nextSibling);
   })();
   /* Ampli mide dónde hay texto en pantalla y elige un lugar LIBRE, siempre distinto al anterior: nunca se para encima de una palabra */
   var ampliY = 0, TEXT_SEL = "h1,h2,h3,h4,p,li,label,input,textarea,button:not(.ampli-btn):not(.menu-btn),.tiny,.btn,.nav-cta,.rm-num,.cap-title,.pr-t,.c3d-name,b";
@@ -355,7 +387,7 @@
   if (!phone) {
     var pupils = $$(".a-pupil", ampli), ptick = false, mx = 0, my = 0;
     window.addEventListener("mousemove", function (e) { mx = e.clientX; my = e.clientY; if (!ptick) { ptick = true; requestAnimationFrame(function () { ptick = false;
-      var r = ampliBtn.getBoundingClientRect(), dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height * 0.2), d = Math.max(1, Math.hypot(dx, dy)), k = Math.min(1, d / 200) * 7;
+      var r = ampliBtn.getBoundingClientRect(), dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height * 0.2), d = Math.max(1, Math.hypot(dx, dy)), k = Math.min(1, d / 200) * 7 * r.width / 180;   /* 180 = ancho del dibujo */
       pupils.forEach(function (p) { p.style.transform = "translate(" + (dx / d * k).toFixed(2) + "px," + (dy / d * k).toFixed(2) + "px)"; }); }); } }, { passive: true });
   }
   /* panel: se abre con un toque y lleva al diagnóstico */
@@ -410,9 +442,9 @@
     if (reduce) { ti.style.setProperty("--gp", 1); return; }
     ti.style.setProperty("--gp", 0);
     var o = { v: 0 };
-    ScrollTrigger.create({ trigger: ti, start: "top 80%", once: true, onEnter: function () {
+    onceIn(ti, function () {
       gsap.to(o, { v: 1, duration: 1.8, delay: 0.25, ease: "power2.inOut", onUpdate: function () { ti.style.setProperty("--gp", o.v.toFixed(3)); } });
-    } });
+    }, "top 80%");
   })();
 
   /* Plataforma de capacitación: ventana "en construcción" */
@@ -428,25 +460,112 @@
 
   var ampliIdle = null;
   window.addEventListener("resize", function () { clearTimeout(ampliIdle); ampliIdle = setTimeout(function () { if (ampliSide !== null) ampliDock(); }, 300); });
-  gsap.to("#prog", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: 0.2 } });
-  /* el botón de WhatsApp y las redes aparecen al pasar el inicio y quedan hasta el final (antes se apagaban en el último píxel de la página) */
-  ScrollTrigger.create({ trigger: "#hero", start: "bottom 60%",
-    onEnter: function () { $("#wa").classList.add("is-on"); $("#social").classList.add("is-on"); },
-    onLeaveBack: function () { $("#wa").classList.remove("is-on"); $("#social").classList.remove("is-on"); } });
 
-  function onceIn(t, fn, start) { ScrollTrigger.create({ trigger: t, start: start || "top 70%", once: true, onEnter: fn }); }
+  /* "la primera vez que llega a la pantalla": lo avisa el navegador, sin medir posiciones. Antes cada aviso medía la página al armarse
+     (decenas de cálculos de diseño seguidos). El margen de arriba es enorme a propósito: si se pasó de largo, también cuenta como llegado. */
+  function onceIn(t, fn, start) {
+    var el = typeof t === "string" ? $(t) : t; if (!el) return;
+    if (!("IntersectionObserver" in window)) { fn(); return; }
+    var corte = 100 - parseFloat((/(\d+)%/.exec(start || "top 70%") || [0, 70])[1]);
+    var io = new IntersectionObserver(function (es) {
+      if (!es.some(function (e) { return e.isIntersecting; })) return;
+      io.disconnect(); fn();
+    }, { rootMargin: "100000px 0px -" + corte + "% 0px" });
+    io.observe(el);
+  }
+
+  /* ---------- ensayo de pintura ----------
+     La primera vez que la placa de video dibuja un brillo, una sombra o un degradado, antes tiene que preparar ese efecto: de 10 a 50 ms cada uno.
+     En la primera visita son unos cien y caían todos mientras se bajaba: eran los tirones. Ahora, detrás de la pantalla de carga, se dibuja una copia
+     de cada pieza ya encendida en una lámina que queda debajo de la pantalla (no se ve, no ocupa lugar y no pide ninguna imagen) y después se quita.
+     En un equipo rápido entra todo en la carga, sin alargarla. En uno lento se le da un tope de tiempo y lo que falta se dibuja de a poco,
+     con la portada ya quieta y solo mientras no se empiece a bajar. En las visitas siguientes el navegador ya los tiene guardados y no cuesta nada. */
+  function sgDeco(p) {
+    var ic = $(".sg-ic", p);
+    if (ic) { var wm = ic.cloneNode(true); wm.setAttribute("class", "sg-wm"); p.insertBefore(wm, p.firstChild); p.insertAdjacentHTML("afterbegin", '<i class="sg-halo" aria-hidden="true"></i><i class="sg-tick" aria-hidden="true"></i>'); }
+    p.insertAdjacentHTML("beforeend", '<i class="sg-prog" aria-hidden="true"></i>');
+  }
+  function ringDeco(c) { c.insertAdjacentHTML("beforeend", '<i class="ring" aria-hidden="true"><b></b></i>'); }
+  function aLaVista(m) { m.className = "ampli tip-below"; }
+  /* con sus propios degradados: los del original no sirven mientras está escondido */
+  function propios(m) { m.innerHTML = m.innerHTML.replace(/id="|url\((&quot;)?#/g, "$&en-"); }
+  function alta(m) { m.style.minHeight = "100vh"; }
+  var clase = function (n) { return function (m) { m.classList.add.apply(m.classList, n.split(" ")); }; };
+  /* sección: [pieza, cómo se enciende, cómo se enciende lo que la rodea] */
+  var MUESTRAS = {
+    hero: [[".shade-hero", function (m) { m.style.opacity = 1; m.style.transform = "scale(1.003)"; }]],
+    ampli: [[".ampli-btn", propios, aLaVista], [".ampli-bubble", function (m) { m.className += " is-on"; m.innerHTML = "<b>Ampli</b>"; }, aLaVista]],
+    casos: [[".blocks"], [".sl-row", null, function (m) { $(".view", m).classList.add("on"); }]],
+    manifiesto: [["#manifText", clase("is-linked")], ["#mfNet", function (m) { $$(".mf-n", m).forEach(clase("on")); }]],
+    problema: [[".ambient", null, alta], [".sg.is-open", sgDeco], [".sg:not(.is-open)", sgDeco]],
+    "que-hacemos": [[".qs-item.is-on"], [".qs-panel.is-on"]],
+    "tu-mapa": [["#dxRadar"]],
+    frentes: [[".card", function (m) { ringDeco(m); var r = $(".ring", m); r.style.cssText = "display:block;opacity:1"; r.firstChild.style.transform = "rotate(30deg)"; }]],
+    metodo: [[".rm-line", function (m) { $("#rmLine", m).style.transform = "scaleX(.8)"; $(".rm-spark", m).style.opacity = 1; }], [".rm-col", function (m) { m.className += " on hit lit"; m.style.opacity = 1; }]],
+    servicios: [[".sva.is-feat"], [".sva:not(.is-feat)"]],
+    consultora: [[".who-card", function (m) { $(".who-img-color", m).style.clipPath = "inset(0% 40% 0% 0%)"; }], [".wy"]],
+    proyectos: [[".pg-glow"], [".pg-title"], [".pg-soon"], [".press-v"]],
+    clientes: [[".tr-mq", function (m) { $$(".tr-card", m).forEach(function (t, i) { if (i > 1) t.parentNode.removeChild(t); }); }]],
+    faq: [[".fq-card"]],
+    contacto: [[".ct-bg", null, alta], [".cf-actions"]]
+  };
+  var ensayos = [], cola = [], gasto = 0, TOPE = 120, taller = document.implementation.createHTMLDocument("");   /* las copias se arman en un documento aparte: ahí las imágenes no se piden */
+  function ensaya(sec) {
+    /* "Trabajos" vive en su propio documento interno (soluciones.js): la muestra va ahí adentro, que es donde están sus estilos */
+    var casa = sec.id === "casos" ? ($("#saHost") || {}).shadowRoot : body;
+    if (casa) (MUESTRAS[sec.id] || []).forEach(function (q) {
+      var e = $(q[0], casa === body ? sec : casa); if (!e) return;
+      var m = taller.importNode(e, true), p = e.parentNode, caja = document.createElement("div");
+      if (q[1]) q[1](m);
+      $$("video, script, iframe", m).forEach(function (v) { v.parentNode.removeChild(v); });
+      /* con una palabra por texto alcanza para el efecto y es mucho menos trabajo */
+      for (var w = taller.createTreeWalker(m, NodeFilter.SHOW_TEXT); w.nextNode();) w.currentNode.nodeValue = w.currentNode.nodeValue.trim().split(/\s+/)[0];
+      $$("img", m).forEach(function (im) { im.removeAttribute("srcset"); im.src = foto ? foto.currentSrc || foto.src : ""; im.removeAttribute("loading"); });
+      for (; p && p.nodeName !== "MAIN" && p !== casa; p = p.parentNode) { var cas = p.cloneNode(false); cas.appendChild(m); m = cas; }
+      if (q[2]) q[2](m);
+      caja.className = "ensayo"; caja.setAttribute("aria-hidden", "true"); caja.inert = true;
+      caja.style.cssText = "position:fixed;left:0;top:100vh;width:100vw;min-height:240px;max-height:100vh;overflow:hidden;pointer-events:none;will-change:transform";
+      caja.appendChild(m); caja._casa = casa; cola.push(caja);
+    });
+    while (cola.length && gasto < TOPE) { var t = performance.now(); dibuja(); gasto += performance.now() - t; }
+  }
+  function dibuja() {
+    var caja = cola.shift(); caja._casa.appendChild(caja); void caja.offsetHeight; ensayos.push(caja);
+    if (!limpiando) limpiaEnsayos();
+  }
+  /* lo que no entró en la carga: una lámina por vez, con la portada quieta. Si ya se está bajando, lo que falta se descarta: ensayar ahí traba */
+  function sigueEnsayo() {
+    if (window.pageYOffset > 4) cola = [];
+    if (!cola.length) return;
+    if (!scrolling && !document.hidden) dibuja();
+    setTimeout(sigueEnsayo, 220);
+  }
+  /* cada lámina se quita a los pocos cuadros de dibujada: no se juntan en la memoria. Si la placa viene atrasada, los cuadros también se atrasan y la espera se acomoda sola */
+  var limpiando = false, alVaciar = null;
+  function limpiaEnsayos() {
+    limpiando = true;
+    var luego = document.hidden ? function (f) { setTimeout(f, 30); } : requestAnimationFrame;
+    luego(function () {
+      ensayos = ensayos.filter(function (c) { c._n = (c._n || 0) + 1; if (c._n < 5) return true; c.parentNode.removeChild(c); return false; });
+      if (ensayos.length) return limpiaEnsayos();
+      limpiando = false; if (alVaciar) { var f = alVaciar; alVaciar = null; f(); }
+    });
+  }
 
   /* ---------- construcción de las escenas ---------- */
   var heroChars = [], heroBuilt = false;
   /* Todo lo del hero se arma apenas la tipografía está lista, en paralelo a la barra de carga —
      así, cuando la cortina se levanta, las letras ya están separadas y ubicadas: nada que calcular
      en el mismo instante en que hay que animar, que es lo que causaba el salto al aparecer. */
-  function buildHero() {
+  function buildHero(ya) {
     if (heroBuilt) return; heroBuilt = true;
     var hw = $(".hero-word");
     /* AMPLIFIA entra como un solo bloque (no letra por letra): con el brillo de neón, separar en 8
        letras significa 8 capas con desenfoque pesado para componer — de a una sola, es una sola. */
-    gsap.set(hw, { yPercent: 60, opacity: 0 });
+    /* se esconde recién después del primer cuadro (la cortina tapa todo): así el navegador registra el título desde el comienzo,
+       que es como Google mide la velocidad de la portada */
+    var esconde = function () { if (ya || !finished) gsap.set(hw, { yPercent: 60, opacity: 0 }); };
+    if (!ya && body.classList.contains("is-loading") && !document.hidden) requestAnimationFrame(function () { setTimeout(esconde, 0); }); else { ya = true; esconde(); }
     var heroTrack = $("#hero .track");
     if (!lowTier) gsap.to("#heroMedia", { scale: 1.22, ease: "none", scrollTrigger: { trigger: heroTrack, start: "top top", end: "bottom bottom", scrub: true } });
     /* los videos de la portada ya vienen oscurecidos: la capa oscura no se ve al abrir y vuelve de a poco al bajar, para fundirse con "Nuestra mirada" */
@@ -466,15 +585,28 @@
     buildHero();
     if (phone) ampliWalk("hero", null);   /* celular: deja a Ampli ubicado y armado desde ahora (invisible), no en pleno scroll */
 
-    var steps = [];
+    var steps = [], destino = null, corrido = 0, cargando = body.classList.contains("is-loading") && !backTo;
+    function alDestino() { if (destino && !finished) window.scrollTo(0, destino.getBoundingClientRect().top + window.pageYOffset + corrido); }
+    /* mientras carga, lo que está debajo de la portada no ocupa lugar (ver .is-loading en v2.css): así no se rehace el diseño de toda la página
+       con cada tipografía que llega. Recién ahora, con las tipografías listas, cada sección se acomoda una sola vez y en su propio paso. */
+    if (cargando) steps.push(function () { ensaya($("#hero")); ensaya(ampli); });
+    if (body.classList.contains("is-loading")) $$("main > section:not(.hero)").forEach(function (s) { steps.push(function () { s.classList.add("lista"); if (s.id === "casos" && window.__saArma) window.__saArma(); if (cargando) ensaya(s); void s.offsetHeight; }); });
+    var conMuestras = steps.length;
+    steps.push(function () {
+      vigias();
+      /* si se entró con un link a una sección (o se recargó estando más abajo), se va ahí ahora, con todo acomodado y todavía detrás de la pantalla de carga */
+      if (lugar) { destino = document.getElementById(lugar[1]); corrido = lugar[2] || 0; }
+      else if (!backTo && location.hash.length > 1) destino = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      alDestino();
+    });
     steps.push(function () {
     /* 02 · manifiesto: se enciende solo al llegar */
-    var mw = words($("#manifText"), false);
+    var mw = words($("#manifText"));
     var mfNet = $("#mfNet"), mfNodes = $$(".mf-n", mfNet), mfText = $("#manifText"), mfLabel = $(".mf-label");
-    /* CELULAR: la entrada del manifiesto corre con transiciones CSS (opacity/transform en la GPU, un solo cambio de clase),
+    /* la entrada del manifiesto corre con transiciones CSS (opacity/transform en la GPU, un solo cambio de clase),
        en lugar de decenas de animaciones de JS y variables que se reescriben en cada cuadro: era el mayor tirón al llegar a "Nuestra mirada".
-       Mismos tiempos y mismo aspecto que en computadora. */
-    if (phone && !reduce) {
+       Mismos tiempos y mismo aspecto en celular y en computadora. */
+    if (!reduce) {
       var mfSec = $("#manifiesto"), tot = 0.035 * mw.length + 0.45, t0 = 0.12, tn = t0 + tot * 0.4, tc = tn + 0.55;
       mw.forEach(function (w, i) { w.style.setProperty("--i", i); });
       mfSec.style.setProperty("--t0", t0.toFixed(2) + "s"); mfSec.style.setProperty("--tn", tn.toFixed(2) + "s"); mfSec.style.setProperty("--tc", tc.toFixed(2) + "s");
@@ -537,9 +669,7 @@
       p.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sgPick(i); } });
     });
     sgs.forEach(function (p) {
-      var ic = $(".sg-ic", p);
-      if (ic) { var wm = ic.cloneNode(true); wm.setAttribute("class", "sg-wm"); p.insertBefore(wm, p.firstChild); p.insertAdjacentHTML("afterbegin", '<i class="sg-halo" aria-hidden="true"></i><i class="sg-tick" aria-hidden="true"></i>'); }
-      p.insertAdjacentHTML("beforeend", '<i class="sg-prog" aria-hidden="true"></i>');
+      sgDeco(p);
     });
     var sgRow = $("#sgRow");
     sgRow.addEventListener("mouseleave", sgRelease);
@@ -613,7 +743,7 @@
          solo existe mientras dura (display:none el resto del tiempo) */
       if (!reduce && "IntersectionObserver" in window && Element.prototype.animate) {
         var swRatio = new Map(), swLast = new Map(), swVis = false, swTimer = new Map();
-        swCards.forEach(function (c) { c.insertAdjacentHTML("beforeend", '<i class="ring" aria-hidden="true"><b></b></i>'); });
+        swCards.forEach(ringDeco);
         var swSweep = function (c) {
           if (swLast.has(c) || document.hidden) return; swLast.set(c, 1);   /* una sola vez por tarjeta: no se repite al volver */
           var ring = c.querySelector(".ring"), b = ring && ring.firstElementChild; if (!b) return;
@@ -660,12 +790,13 @@
 
     /* cada frente: borde verde fino y, al entrar en pantalla, un barrido de luz que le da la vuelta al borde */
     var hzCards = $$("#frentes .card");
-    hzCards.forEach(function (c) { c.insertAdjacentHTML("beforeend", '<i class="ring" aria-hidden="true"><b></b></i>'); });
+    hzCards.forEach(ringDeco);
     function hzSweep(c) {
       var ring = $(".ring", c), b = $(".ring b", c); if (!ring || reduce) return;
       gsap.killTweensOf([ring, b]);
+      ring.style.display = "block";   /* el resto del tiempo no existe: eran 12 láminas grandes ocupando memoria sin verse */
       gsap.set(b, { rotation: -140 });
-      gsap.timeline().to(ring, { opacity: 1, duration: 0.25 }, 0).to(b, { rotation: 220, duration: 1.6, ease: "power2.inOut" }, 0).to(ring, { opacity: 0, duration: 0.8, ease: "power1.in" }, 1.0);
+      gsap.timeline({ onComplete: function () { ring.style.display = ""; } }).to(ring, { opacity: 1, duration: 0.25 }, 0).to(b, { rotation: 220, duration: 1.6, ease: "power2.inOut" }, 0).to(ring, { opacity: 0, duration: 0.8, ease: "power1.in" }, 1.0);
     }
     if (!phone) hzCards.forEach(function (c) {
       ScrollTrigger.create({ trigger: c, containerAnimation: hzTw, start: "left 82%", onEnter: function () { hzSweep(c); }, onEnterBack: function () { hzSweep(c); } });
@@ -726,8 +857,8 @@
       });
       tl.from(".rm-foot", { opacity: 0, y: 16, duration: 0.8 }, 2.4);
       /* la luz viaja con la línea, enciende cada nodo al pasar y después va y viene sin parar (energía por un cable) */
-      var spark = $(".rm-spark"), active = null, rmOn = true, lineW = 0, colX = [];
-      gsap.set(spark, { opacity: 1, left: "0%" });
+      var spark = $(".rm-spark"), active = null, rmOn = true, lineW = 0, colX = [], luz = { p: 0 };
+      gsap.set(spark, { opacity: 1 });
       /* posiciones medidas una sola vez (y al cambiar el tamaño): leerlas en cada cuadro obligaba a recalcular toda la página */
       function measure() {
         var line = spark.parentNode.getBoundingClientRect(); lineW = line.width;
@@ -735,7 +866,8 @@
       }
       measure(); window.addEventListener("resize", function () { measure(); });
       function hits() {
-        var sx = (parseFloat(spark.style.left) || 0) / 100 * lineW + 10;
+        var sx = luz.p * lineW + 10;
+        spark.style.transform = "translate3d(" + (luz.p * lineW).toFixed(2) + "px,0,0)";
         cols.forEach(function (col, i) {
           if (Math.abs(sx - colX[i]) < 16 && !col._hit) {
             col._hit = true; col.classList.add("hit", "lit");
@@ -744,9 +876,9 @@
         });
       }
       function sync() { if (active) { if (rmOn) active.resume(); else active.pause(); } }
-      active = gsap.to(spark, { left: "100%", duration: 2.6, ease: "power1.inOut", onUpdate: hits, onComplete: function () {
+      active = gsap.to(luz, { p: 1, duration: 2.6, ease: "power1.inOut", onUpdate: hits, onComplete: function () {
         cols.forEach(function (c) { c.classList.remove("lit"); });
-        active = gsap.fromTo(spark, { left: "0%" }, { left: "100%", duration: 3.2, ease: "none", repeat: -1, repeatDelay: 0.5, onUpdate: hits, onRepeat: function () { cols.forEach(function (c) { c.classList.remove("lit"); }); } }); sync();
+        active = gsap.fromTo(luz, { p: 0 }, { p: 1, duration: 3.2, ease: "none", repeat: -1, repeatDelay: 0.5, onUpdate: hits, onRepeat: function () { cols.forEach(function (c) { c.classList.remove("lit"); }); } }); sync();
       } });
       var rmSt = ScrollTrigger.create({ trigger: "#metodo", start: "top bottom", end: "bottom top", onToggle: function (s) { rmOn = s.isActive; sync(); } });
       rmOn = rmSt.isActive; sync();
@@ -817,8 +949,9 @@
       ScrollTrigger.create({ trigger: sec, start: "top 85%", end: "bottom 15%", onToggle: function (s) { if (!s.isActive) shut(); } });
     })();
     $$(".split").forEach(function (el) {
-      var w = words(el); el.classList.add("is-split");
-      gsap.from(w, { yPercent: 40, opacity: 0, duration: 1.25, stagger: 0.07, ease: "power4.out", scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+      words(el).forEach(function (w, i) { w.style.setProperty("--i", i); });
+      el.classList.add("is-split", "por-entrar");
+      onceIn(el, function () { el.classList.remove("por-entrar"); el.classList.add("entra"); }, "top 88%");
     });
 
     });
@@ -838,7 +971,7 @@
     var scrollingNow = false, scrollEndT = null;
     window.addEventListener("scroll", function () { scrollingNow = true; clearTimeout(scrollEndT); scrollEndT = setTimeout(function () { scrollingNow = false; }, 160); }, { passive: true });
     function whenCalm(fn) {
-      if (backTo || !scrollingNow) return fn();
+      if (backTo || !finished || !scrollingNow) return fn();
       var tries = 0;
       (function wait() { if (!scrollingNow || ++tries > 12) fn(); else setTimeout(wait, 120); })();
     }
@@ -849,11 +982,22 @@
       $$(".tr-track, .fq-track, .hz-next span").forEach(function (t) { var s = t.closest("section"); if (!s) return; if (!s._cintas) { s._cintas = []; io.observe(s); } s._cintas.push(t); });
     });
     (function run(i) {
-      if (i >= steps.length) { whenCalm(function () { ScrollTrigger.refresh(); if (backTo) goBackTo(); }); return; }
+      /* el armado busca las piezas por su clase: sigue recién cuando ya no quedan copias en la página */
+      if (i === conMuestras && ensayos.length) { alVaciar = function () { run(i); }; return; }
+      if (i >= steps.length) { whenCalm(function () {
+        ScrollTrigger.refresh();
+        if (backTo) goBackTo();
+        else alDestino();   /* los últimos pasos pudieron mover algo el alto de lo de arriba */
+        if (lugar) try { history.scrollRestoration = "auto"; } catch (e) {}
+        armada();
+      }); return; }
       whenCalm(function () {
         try { steps[i](); } catch (e) { if (window.console) console.error(e); }
+        avance = 20 + 80 * (i + 1) / steps.length;
         var next = function () { run(i + 1); };
-        if (backTo) next(); else if (window.requestIdleCallback) requestIdleCallback(next, { timeout: 400 }); else setTimeout(next, 30);
+        /* detrás de la pantalla de carga: paso por paso, para que el logo se siga moviendo entre uno y otro */
+        if (backTo) next(); else if (!finished) setTimeout(next, 0);
+        else if (window.requestIdleCallback) requestIdleCallback(next, { timeout: 400 }); else setTimeout(next, 30);
       });
     })(0);
   }
@@ -1093,7 +1237,15 @@
   });
 
   /* ---------- pantalla de carga y entrada ---------- */
-  var pre = $("#pre"), preN = $("#preN"), finished = false;
+  var pre = $("#pre"), preN = $("#preN"), foto = $("#heroMedia img"), finished = false, avance = 20;
+  /* mientras carga no hay barra de desplazamiento, y al aparecer angosta la página: su lugar queda reservado desde el comienzo,
+     así lo que se arma y se mide detrás de la cortina ya tiene el ancho definitivo y no hay que acomodar todo de nuevo al entrar */
+  if (body.classList.contains("is-loading")) {
+    var muestra = document.createElement("div"); muestra.style.cssText = "position:absolute;top:0;width:50px;height:50px;overflow:scroll;visibility:hidden"; body.appendChild(muestra);
+    var barra = muestra.offsetWidth - muestra.clientWidth; body.removeChild(muestra);
+    if (barra > 0) body.style.paddingRight = barra + "px";
+  }
+  function conBarra() { body.style.paddingRight = ""; }
   /* regreso desde la página de casos (o link con #sección): sin pantalla de carga, directo a la sección */
   /* solo cuando se vuelve de casos.html (con "atrás" o con su botón "Volver"); en cualquier otra entrada la carga es la de siempre */
   var backTo = null;
@@ -1106,6 +1258,19 @@
   if (backTo && !document.getElementById(backTo)) backTo = null;
   if (backTo && location.hash) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
   if (backTo) root.classList.add("quick");
+  /* al recargar o volver atrás se queda en el mismo lugar. El navegador no puede reponerlo solo: mientras carga, las secciones todavía no ocupan lugar */
+  var lugar = null;
+  try {
+    var guardado = JSON.parse(sessionStorage.getItem("ampLugar") || "null");
+    if (!backTo && guardado && guardado[0] === location.pathname && (nav.type === "reload" || nav.type === "back_forward")) { lugar = guardado; history.scrollRestoration = "manual"; }
+  } catch (e) {}
+  window.addEventListener("pagehide", function () {
+    try {
+      var en = null;
+      $$("main > section").forEach(function (s) { if (s.getBoundingClientRect().top <= 1) en = s; });
+      sessionStorage.setItem("ampLugar", JSON.stringify([location.pathname, en ? en.id : "", en ? Math.round(-en.getBoundingClientRect().top) : 0]));
+    } catch (e) {}
+  });
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href*="casos.html"]');
     if (a) { try { sessionStorage.setItem("ampBack", "casos"); } catch (err) {} }
@@ -1113,59 +1278,72 @@
   function goBackTo() {
     var el = document.getElementById(backTo); if (!el) return;
     var y = el.getBoundingClientRect().top + window.pageYOffset;
-    if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+    if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); } else window.scrollTo(0, y);   /* resize: que tome el alto final, si no se queda corto */
     ScrollTrigger.update();
     requestAnimationFrame(function () { root.classList.add("quick-done"); setTimeout(function () { if (pre.parentNode) pre.remove(); }, 450); });
   }
   function finish() {
-    if (finished) return; finished = true;
+    if (finished) return; finished = true; avance = 100; preN.textContent = "100";
     if (backTo) {
       body.classList.remove("is-loading");
       gsap.set(".hero-word", { yPercent: 0, opacity: 1 });
       if (lenis) lenis.start();
-      return;
+      conBarra(); return;
     }
-    body.classList.remove("is-loading");
+    body.classList.remove("is-loading"); if (!lenis) conBarra();
     var hv = $("#hero video"); if (hv) { vload(hv); if (reduce) vplay(hv); }
-    if (reduce) { gsap.set(".hero-word", { yPercent: 0, opacity: 1 }); pre.remove(); if (lenis) lenis.start(); ScrollTrigger.refresh(); return; }
+    if (hv) { freeze(hv); unfreeze(hv); }   /* la foto fija del video (la que se usa mientras se baja) queda preparada: armarla recién al primer golpe de rueda trababa */
+    if (reduce) { gsap.set(".hero-word", { yPercent: 0, opacity: 1 }); pre.remove(); if (lenis) lenis.start(); conBarra(); ScrollTrigger.refresh(); return; }
     var tl = gsap.timeline({ onComplete: function () {
-      pre.remove(); if (lenis) lenis.start(); ScrollTrigger.refresh();
       /* si la persona ya bajó de la portada durante la entrada, no se enciende: antes quedaba andando toda la visita */
       if (hv && hv._s !== "free" && !hv._off) vplay(hv);   /* el video arranca cuando terminó la entrada: así no compite con la animación */
       $(".hero-word").style.willChange = "auto";   /* ya llegó a su lugar: se suelta la capa de video */
+      paginaArmada.then(sigueEnsayo);   /* recién con la página entera armada: el armado busca las piezas por su clase y no debe encontrar copias */
     } });
     tl.to([".pre-mark", ".pre-count"], { opacity: 0, y: -24, duration: 0.5, ease: "power2.in" })
       .to(pre, { yPercent: -100, duration: 1.2, ease: "power4.inOut" }, 0.35)
       .fromTo("#heroMedia img", { scale: 1.35 }, { scale: 1, duration: 2.4, ease: "power3.out" }, 0.35)
-      .to(".hero-word", { yPercent: 0, opacity: 1, duration: 1.2, ease: "power3.out" }, 0.85);
+      .to(".hero-word", { yPercent: 0, opacity: 1, duration: 1.2, ease: "power3.out" }, 0.85)
+      /* se puede bajar apenas la cortina despejó la pantalla: antes había que esperar a que terminara toda la entrada (1,5 s más) */
+      .call(function () { if (lenis) lenis.start(); conBarra(); }, null, 1.2)
+      .call(function () { pre.remove(); }, null, 1.56);
     tl.from([".hero-tag", ".hero-scroll", ".hdr", ".rail"], { opacity: 0, y: 16, duration: 1, stagger: 0.12, ease: "power3.out" }, 1.4);
   }
   var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  var loaded = new Promise(function (res) { if (document.readyState === "complete") res(); else window.addEventListener("load", res); });
-  var counter = { v: 0 };
+  if (document.fonts && document.fonts.load) fontsReady = Promise.all(['400 20px "Instrument Serif"', 'italic 400 20px "Instrument Serif"', '400 20px "Inter"'].map(function (f) { return document.fonts.load(f).catch(function () {}); })).then(function () { return document.fonts.ready; });
+  /* solo hace falta la foto de portada; el video (que es lo más pesado) sigue bajando sin frenar la entrada */
+  var fotoLista = foto && foto.decode ? foto.decode().catch(function () {}) : Promise.resolve();
+  var armada, paginaArmada = new Promise(function (res) { armada = res; });
+  var counter = { v: 0 }, mostrado = 0;
   gsap.timeline()
     .from(".pre-mark .bar", { scaleY: 0, duration: 0.9, stagger: 0.12, ease: "power3.out" }, 0)
-    .to(counter, { v: 100, duration: 1.9, ease: "power2.inOut", onUpdate: function () { preN.textContent = Math.round(counter.v); } }, 0);
-  var minTime = new Promise(function (res) { setTimeout(res, backTo ? 0 : 2000); });
+    .to(counter, { v: 100, duration: 1.25, ease: "power2.inOut", onUpdate: cuenta, onComplete: function () { gsap.ticker.add(cuenta); } }, 0);
+  /* el número sigue el avance real: en un equipo rápido sube como siempre; en uno lento no llega a 100 antes de estar listo */
+  function cuenta() { var n = Math.round(Math.min(counter.v, backTo ? 100 : avance)); if (n !== mostrado) { mostrado = n; preN.textContent = n; } if (finished) gsap.ticker.remove(cuenta); }
+  /* lo que tarda el logo en dibujarse completo */
+  var minTime = new Promise(function (res) { setTimeout(res, backTo ? 0 : 1300); });
   /* el hero se prepara en cuanto la tipografía está lista, mientras la barra de carga todavía sube:
      así llega ya armado (letras separadas, en su lugar) al momento de la cortina, sin nada que calcular */
   var buildStarted = false;
   var runBuild = function () { if (buildStarted) return; buildStarted = true; try { build(); } catch (e) { if (window.console) console.error(e); } };
   fontsReady.then(function () {
     try { buildHero(); } catch (e) { if (window.console) console.error(e); }
-    /* CELULAR: el resto de la página se arma ahora, detrás de la pantalla de carga (todavía no se puede scrollear ni hay animación de entrada
-       que cuidar). Antes se armaba justo después de levantar la cortina, cuando ya estás deslizando el dedo: eran los tirones del principio. */
-    if (phone && !backTo) setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(runBuild, { timeout: 700 }); else runBuild(); }, 250);
+    /* el resto de la página se arma ahora, detrás de la pantalla de carga (todavía no se puede bajar ni hay animación de entrada
+       que cuidar). Antes se armaba justo después de levantar la cortina, cuando ya se está bajando: eran los tirones del principio. */
+    if (!backTo) runBuild();
   });
-  Promise.race([Promise.all([fontsReady, loaded, minTime]), new Promise(function (res) { setTimeout(res, 5500); })]).then(function () {
-    try { buildHero(); } catch (e) { if (window.console) console.error(e); }
+  Promise.race([Promise.all([fontsReady, fotoLista, minTime, backTo ? null : paginaArmada]), new Promise(function (res) { setTimeout(res, 5500); })]).then(function () {
+    try { buildHero(true); } catch (e) { if (window.console) console.error(e); }
     finish();
     /* el resto de la página (más pesado: frentes, roadmap, preguntas, anillo 3D…) se arma después de que
        el navegador ya pintó el primer cuadro de la cortina, para no competirle cuadros al efecto de entrada */
     if (backTo) runBuild(); else if (!buildStarted) setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(runBuild, { timeout: 1500 }); else runBuild(); }, 1900);
   });
-  setTimeout(function () { if (!finished) { body.classList.remove("is-loading"); if (pre.parentNode) pre.remove(); if (lenis) lenis.start(); } }, 9000);
-  window.addEventListener("load", function () { setTimeout(function () { ScrollTrigger.refresh(); }, 600); });
+  setTimeout(function () { if (!finished) { body.classList.remove("is-loading"); if (pre.parentNode) pre.remove(); if (lenis) lenis.start(); conBarra(); } }, 9000);
+  /* al terminar de bajar todo, se vuelve a medir solo si algo cambió de alto */
+  var altoMedido = 0;
+  ScrollTrigger.addEventListener("refresh", function () { altoMedido = document.documentElement.scrollHeight; });
+  window.addEventListener("load", function () { setTimeout(function () { if (altoMedido && document.documentElement.scrollHeight !== altoMedido) ScrollTrigger.refresh(); }, 600); });
 })();
 
 /* Trabajos realizados: medidor de vidrio. Cada trabajo mueve la aguja de "antes" a "después" y cuenta el número;
