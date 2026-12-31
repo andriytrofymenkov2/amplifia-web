@@ -1,4 +1,7 @@
 /* Diagnóstico Amplifia 360 — estilos (marca grupoamplifia.com) */
+/* las mismas tipografías de la portada: quien llega desde ahí ya las tiene. Antes venían copiadas dentro de los estilos y no se veía nada hasta bajarlas (92 KB) */
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: block; src: url("../../v2/fonts/instrument-serif.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 600; font-display: block; src: url("../../v2/fonts/inter-web.woff2") format("woff2"); }
 :root {
   --ink: #070707;
   --paper: #efece5;

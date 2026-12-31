@@ -41,9 +41,11 @@
     }
     if (k !== num) { num = k; cuenta.textContent = k; uni.textContent = k === 1 ? "área" : "áreas"; }
   }
-  var n = 0, t0 = 0, vis = false, raf = 0, espera = 0;
+  var n = 0, t0 = 0, vis = false, raf = 0, espera = 0, par = false;
   function cuadro(t) {
     raf = 0; if (!vis) return; if (!t0) t0 = t;
+    /* en un equipo lento (ver v2.js) se dibuja un cuadro de cada dos: el giro se ve igual y cuesta la mitad */
+    if ((par = !par) && document.documentElement.classList.contains("lento")) { raf = requestAnimationFrame(cuadro); return; }
     var u = (t - t0) / 1000, g = Math.min(360, u / VUELTA * 360), fin = u - VUELTA - QUIETO;
     pinta(perfiles[n], g, u < VUELTA + .3);
     pon(haz, "transform", "rotate(" + g + ")"); est(haz, "opacity", u < VUELTA ? Math.min(1, u * 4) : Math.max(0, 1 - (u - VUELTA) * 2.5));

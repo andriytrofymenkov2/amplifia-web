@@ -11,10 +11,14 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#070707">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/fuentes.css?v=1">
-<link rel="stylesheet" href="css/diagnostico.css?v=28">
+<link rel="preload" as="font" type="font/woff2" href="../v2/fonts/instrument-serif.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../v2/fonts/inter-web.woff2" crossorigin>
+<link rel="stylesheet" href="css/diagnostico.css?v=29">
+<link rel="stylesheet" href="css/grande.css?v=8fbb8b48" media="(min-width: 1920.02px)">
 </head>
-<body>
+<body class="dark en-intro">
+<!-- nace con el fondo negro de la portada, sin destello claro mientras llega el código. Al recargar con el resultado a la vista el fondo es claro (misma cuenta que "inicio" en app.js) -->
+<script>try { var s = JSON.parse(localStorage.getItem('amplifia-diagnostico-v1')), n = performance.getEntriesByType('navigation')[0]; if (location.hash === '#demo' || (n && n.type === 'reload' && s && s.v === 1 && s.enRes && (s.done || s.listo))) document.body.className = ''; } catch (e) {}</script>
 
 <header class="top">
   <a class="brand" href="https://www.grupoamplifia.com" aria-label="Grupo Amplifia"></a>

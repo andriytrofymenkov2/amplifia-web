@@ -1,7 +1,8 @@
 /* Tipografías propias (antes venían de Google Fonts: dos conexiones externas en cadena que frenaban la carga) */
-@font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url("../fonts/instrument-serif-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+/* Recortadas con _optimizar/letras.py: los dibujos son exactamente los mismos. La cursiva solo trae las letras de "Grupo Amplifia" (el logo es lo único en cursiva) */
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url("../fonts/instrument-serif-logo.woff2") format("woff2"); unicode-range: U+0020, U+0041, U+0047, U+0061, U+0066, U+0069, U+006C, U+006D, U+006F, U+0070, U+0072, U+0075; }
 @font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/instrument-serif.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/inter-var.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/inter-web.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 /* AMPLIFIA v2 — capítulos inmersivos. Poco texto, mucha escala, un movimiento a la vez. */
 :root {
   --ink: #070707;
@@ -154,6 +155,7 @@ html[data-hdr="light"] .rail { color: var(--ink); }
 
 /* ---------- 02 manifiesto ---------- */
 .manif .stage { display: flex; align-items: center; padding: 0 var(--pad); background: radial-gradient(ellipse 60% 50% at 80% 100%, rgba(215,242,74,0.10), transparent 70%), var(--ink); }
+.nb { white-space: nowrap; }   /* el punto o el signo va pegado a la palabra verde: en algunos anchos quedaba solo en otro renglón */
 .manif-text { max-width: 15.5em; }
 .manif-text .w { opacity: 0.13; }
 
@@ -403,13 +405,10 @@ html[data-hdr="light"] .rail { color: var(--ink); }
 }
 
 /* roadmap animado */
-.rm-col::before { transform: scale(0); transition: transform 0.6s cubic-bezier(0.3, 1.7, 0.5, 1); box-shadow: 0 0 0 0 rgba(215,242,74,0); }
-.rm-col.on::before { transform: scale(1); animation: rmPulse 2.4s ease-out 0.6s 2; }
-.rm-col.on .rm-num { -webkit-text-stroke-color: rgba(215,242,74,0.95); }
-.rm-num { transition: -webkit-text-stroke-color 1s ease; }
+.rm-col::before { transform: scale(0); }
+.rm-col.on::before { transform: scale(1); }
 .rm-line i { position: relative; box-shadow: 0 0 14px rgba(215,242,74,0.55); }
 .rm-line i::after { content: ""; position: absolute; right: -6px; top: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 18px 4px rgba(215,242,74,0.7); }
-@keyframes rmPulse { 0% { box-shadow: 0 0 0 0 rgba(215,242,74,0.6); } 100% { box-shadow: 0 0 0 22px rgba(215,242,74,0); } }
 
 /* empresas: anillo 3D (el original) */
 .trust { position: relative; z-index: 4; background: var(--ink); padding: clamp(90px, 14vh, 150px) 0 clamp(50px, 9vh, 100px); overflow: hidden; }
@@ -688,8 +687,7 @@ html[data-hdr="light"] .nav a.is-on { color: var(--olive); }
 .rm-spark::before, .rm-spark::after { top: 9px; width: 170px; height: 3px; border-radius: 3px; }
 .rm-spark::before { background: linear-gradient(90deg, rgba(215,242,74,0), rgba(215,242,74,0.95)); }
 .rm-spark::after { background: linear-gradient(90deg, rgba(215,242,74,0.95), rgba(215,242,74,0)); }
-.rm-col::before { transition: transform 0.35s cubic-bezier(0.3, 1.7, 0.5, 1), box-shadow 0.35s ease, background 0.35s ease; }
-.rm-col.hit::before { transform: scale(2.2); background: #fff; box-shadow: 0 0 0 6px rgba(215,242,74,0.55), 0 0 26px 10px rgba(215,242,74,0.9); animation: none; }
+.rm-col::before { transition: transform 0.35s cubic-bezier(0.3, 1.7, 0.5, 1); }
 
 /* ---------- Preguntas: filas de tarjetas en movimiento (título libre a la izquierda) ---------- */
 .faq { grid-template-columns: minmax(280px, 0.8fr) 1.7fr; overflow: hidden; }
@@ -727,9 +725,6 @@ html[data-hdr="light"] .nav a.is-on { color: var(--olive); }
 .fq-card p { font-size: clamp(11.5px, 0.8vw, 13px); line-height: 1.42; }
 @media (min-width: 861px) and (max-height: 840px) { .fq-card { width: clamp(210px, 15vw, 260px); padding: 12px 14px; } .fq-card p { font-size: 11.5px; } .fq-card h3 { font-size: clamp(14px, 1.05vw, 17px); } }
 @media (max-width: 860px) { .fq-card { width: 64vw; } }
-
-/* Roadmap: el destello en los nodos, mucho más tenue (no distrae de la lectura) */
-.rm-col.hit::before { transform: scale(1.45); background: var(--lime); box-shadow: 0 0 0 3px rgba(215,242,74,0.18), 0 0 10px 2px rgba(215,242,74,0.35); animation: none; }
 
 /* Preguntas: el título de cada tarjeta en el verde lima de la página */
 .fq-card h3 { color: var(--lime); }
@@ -1027,8 +1022,7 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 /* Invitación sutil a conversar con Ampli: aviso, pulso suave y etiqueta que se retira sola */
 .ampli-btn { position: relative; }
 .ampli-dot { position: absolute; top: 6%; right: 2%; width: 9px; height: 9px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 2px #0a0a0a, 0 0 8px rgba(215,242,74,0.55); pointer-events: none; }
-.ampli-pulse { position: absolute; left: 50%; top: 50%; width: 130%; aspect-ratio: 1; margin: 0; translate: -50% -50%; border-radius: 50%; border: 1px solid rgba(215,242,74,0.5); opacity: 0; pointer-events: none; animation: ampliPulse 9s ease-out 4s infinite; }
-@keyframes ampliPulse { 0% { transform: scale(0.75); opacity: 0; } 4% { opacity: 0.5; } 18% { transform: scale(1.5); opacity: 0; } 100% { transform: scale(1.5); opacity: 0; } }
+.ampli-pulse { position: absolute; left: 50%; top: 50%; width: 130%; aspect-ratio: 1; margin: 0; translate: -50% -50%; border-radius: 50%; border: 1px solid rgba(215,242,74,0.5); opacity: 0; pointer-events: none; }
 .ampli-hint { position: absolute; top: 50%; translate: 0 -50%; white-space: nowrap; padding: 6px 12px; font-size: 12px; letter-spacing: 0.02em; color: rgba(242,239,233,0.9); background: rgba(13,13,13,0.86); border: 1px solid rgba(215,242,74,0.28); border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 0.8s ease; }
 .ampli.on-right .ampli-hint { right: 100%; margin-right: 8px; }
 .ampli:not(.on-right) .ampli-hint { left: 100%; margin-left: 8px; }
@@ -1036,7 +1030,8 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .ampli.seen .ampli-pulse, .ampli.seen .ampli-hint { display: none; }
 @media (prefers-reduced-motion: reduce) { .ampli-pulse { animation: none; } }
 @media (max-width: 860px), (hover: none) and (any-hover: none) { .ampli.hint-on:not(.is-open) .ampli-hint { opacity: 1; } }
-.ampli-panel { height: clamp(400px, calc(100vh - 240px), 600px); }
+.ampli-panel { height: min(clamp(400px, calc(100vh - 240px), 600px), calc(100vh - 104px)); }   /* en pantallas muy bajas (celular acostado) se achica para que no quede cortado: 90 px arriba y 14 abajo, los mismos márgenes que usa ampliFit */
+@media (max-height: 615px) { .ampli.is-open .ampli-btn { opacity: 0; pointer-events: none; } }   /* ahí el chat ocupa todo el alto: Ampli se aparta para no tapar el botón de enviar (se cierra con la cruz) */
 
 /* Frentes: sin fotos; símbolo blanco sobre el título y títulos en el verde de la marca */
 .card { background: radial-gradient(120% 70% at 85% 0%, rgba(215,242,74,0.07), transparent 60%), #0b0b0b; }
@@ -1250,8 +1245,9 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .mf-wrap { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(22px, 4.4vh, 46px); }
 .mf-label { display: flex; align-items: center; gap: 14px; }
 .manif-text { font-size: clamp(30px, 4.4vw, 92px); }
-.manif-text em { transition: text-shadow 1.2s ease; }
-.manif-text.is-linked em { text-shadow: 0 0 34px rgba(215,242,74,0.5), 0 0 10px rgba(215,242,74,0.25); }
+/* el resplandor de la última palabra va en una copia transparente encima: queda dibujado una sola vez y solo se enciende (antes se rehacía en cada cuadro) */
+.manif-text em .w::after { content: attr(data-t); content: attr(data-t) / ""; position: absolute; left: 0; top: 0; color: transparent; text-shadow: 0 0 34px rgba(215,242,74,0.5), 0 0 10px rgba(215,242,74,0.25); opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+.manif-text.is-linked em .w::after { opacity: 1; }
 .mf-net { --p: 0; position: relative; width: min(100%, 980px); display: flex; justify-content: space-between; align-items: flex-start; padding-top: 6px; }
 .mf-net::before, .mf-net::after { content: ""; position: absolute; left: 5px; right: 5px; top: 11px; height: 1px; }
 .mf-net::before { background: repeating-linear-gradient(90deg, rgba(239,236,229,0.32) 0 6px, transparent 6px 12px); }
@@ -1259,9 +1255,8 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .mf-n { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 14px; font-size: clamp(11px, 0.95vw, 14px); letter-spacing: 0.22em; text-transform: uppercase; color: rgba(239,236,229,0.5); transition: color 0.6s ease; }
 .mf-n:nth-child(2) { align-items: center; }
 .mf-n:nth-child(3) { align-items: flex-end; }
-.mf-n i { display: block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(239,236,229,0.55); background: #070707; transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease; }
+.mf-n i { display: block; width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(239,236,229,0.55); background: #070707; }
 .mf-n.on { color: #fff; }
-.mf-n.on i { background: var(--lime); border-color: var(--lime); box-shadow: 0 0 16px rgba(215,242,74,0.65); }
 @media (max-width: 860px) { .manif-text { font-size: clamp(30px, 8.2vw, 46px); } .mf-n { font-size: 10.5px; letter-spacing: 0.16em; } }
 
 /* Manifiesto centrado y con tres nodos con símbolo: Procesos, Personas y Tecnología */
@@ -1271,10 +1266,13 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .mf-net { width: min(100%, 780px); display: grid; grid-template-columns: repeat(3, 1fr); padding-top: 0; margin-top: clamp(4px, 1.2vh, 14px); }
 .mf-net::before, .mf-net::after { left: 16.667%; right: 16.667%; top: 26px; }
 .mf-n, .mf-n:nth-child(2), .mf-n:nth-child(3) { align-items: center; gap: 16px; font-size: clamp(11px, 0.95vw, 14px); }
-.mf-n i { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(239,236,229,0.4); background: #070707; color: rgba(239,236,229,0.7); transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, color 0.5s ease; }
+.mf-n i { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(239,236,229,0.4); background: #070707; color: rgba(239,236,229,0.7); position: relative; isolation: isolate; transition: background 0.5s ease, border-color 0.5s ease, color 0.5s ease; }
 .mf-n i svg { width: 26px; height: 26px; }
 .mf-n b { font-weight: 500; }
-.mf-n.on i { background: #0d1206; border-color: var(--lime); color: var(--lime); box-shadow: 0 0 22px rgba(215,242,74,0.35), inset 0 0 12px rgba(215,242,74,0.12); }
+.mf-n.on i { background: #0d1206; border-color: var(--lime); color: var(--lime); }
+/* el resplandor de cada círculo ya está dibujado y solo aparece: hacerlo crecer obligaba a la placa a preparar un efecto nuevo en cada cuadro */
+.mf-n i::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; box-shadow: 0 0 22px 1px rgba(215,242,74,0.35), inset 0 0 12px rgba(215,242,74,0.12); opacity: 0; transition: opacity 0.5s ease; }
+.mf-n.on i::after { opacity: 1; }
 @media (max-width: 860px) { .mf-net { width: 100%; } .mf-n i { width: 46px; height: 46px; } .mf-n i svg { width: 22px; height: 22px; } .mf-net::before, .mf-net::after { top: 22px; } .mf-n { font-size: 10px; letter-spacing: 0.14em; gap: 12px; } }
 /* símbolos más grandes y en blanco brillante; el aro y la línea siguen en lima */
 .mf-net { --d: clamp(68px, 4.2vw, 92px); }
@@ -1443,10 +1441,6 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
   .pg-cta .btn { text-align: center; }
 }
 
-/* Líderes Aumentados: degradado blanco a verde lima que avanza (variable --gp, 0 a 1) */
-.pg-title { --gp: 1; padding-bottom: 0.12em; background-image: linear-gradient(90deg, #d7f24a 0%, #d7f24a 50%, #ffffff 50%, #ffffff 100%); background-size: 260% 100%; background-position: calc((1 - var(--gp)) * 100%) 0; background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
-.pg-title { background-image: linear-gradient(90deg, #d7f24a 0%, #d7f24a 42%, #ffffff 58%, #ffffff 100%); }
-
 /* Carrusel: el brillo de cada tarjeta se actualiza unas 8 veces por segundo, sin transición (las transiciones se calculaban cuadro a cuadro) */
 .c3d-card, .c3d-back { transition: border-color 0.5s ease; }
 
@@ -1558,6 +1552,7 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 /* Trabajos realizados (inicio): medidor de vidrio antes/después */
 .ks-work { gap: clamp(22px, 3.6vh, 36px); padding-top: clamp(80px, 12vh, 120px); padding-bottom: clamp(60px, 10vh, 100px); }
 .ks-work .ks-head h2 em { color: var(--lime); }
+@media (min-width: 861px) and (max-height: 834px) { .ks-work { padding-top: 100px; } }   /* notebooks: el rótulo quedaba pegado al menú */
 /* Trabajos realizados: medidor de vidrio. La aguja va de "antes" a "después" en cada trabajo (todo en vw: misma composición en cualquier monitor) */
 #casos { overflow: hidden; overflow: clip; }
 .gx { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 30vw; gap: 6vw; align-items: center; isolation: isolate; }
@@ -1804,8 +1799,8 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
   .rm-col { padding-top: clamp(24px, 3.4vh, 34px); }
   .rm-band { padding: clamp(14px, 2.6vh, 26px) 0 clamp(8px, 1.4vh, 14px); }
   .rb2 { margin-top: 2px; }
-  .rm-col > p { padding: clamp(12px, 1.9vh, 18px) 20px clamp(12px, 2vh, 20px); font-size: min(clamp(15px, 1.2vw, 19px), 2.3vh); }
-  .rm-foot { font-size: min(clamp(16px, 1.3vw, 20px), 2.4vh); }
+  .rm-col > p { padding: clamp(12px, 1.9vh, 18px) 20px clamp(12px, 2vh, 20px); font-size: max(13px, min(clamp(15px, 1.2vw, 19px), 2.3vh)); }
+  .rm-foot { font-size: max(13px, min(clamp(16px, 1.3vw, 20px), 2.4vh)); }
 }
 
 /* Metodología 4D centrada: cada etapa (nodo, número, título y tarjetas) alineada sobre su propio eje, cierre centrado
@@ -1936,17 +1931,7 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
   border-color: color-mix(in srgb, var(--fbg) 45%, transparent); }
 #hzTrack .card .card-rule::after { background: #0b0b0b; }
 
-/* Metodología Amplifia: cada número con su color; el punto de arriba sigue lima y, cuando la luz de la línea
-   pasa por él, se enciende fuerte en el color de su número */
-#metodo .rm-col:nth-child(1) { --n: #ffb400; }   /* ámbar */
-#metodo .rm-col:nth-child(2) { --n: #3aa8ff; }   /* celeste eléctrico */
-#metodo .rm-col:nth-child(3) { --n: #ff4fd8; }   /* fucsia neón */
-#metodo .rm-col:nth-child(4) { --n: #ff5a4e; }   /* rojo coral */
-#metodo .rm-num, #metodo .rm-col.on .rm-num { -webkit-text-stroke-color: var(--n); }
-#metodo .rm-col.hit::before { transform: scale(1.8); background: var(--n); box-shadow: 0 0 0 4px color-mix(in srgb, var(--n) 35%, transparent), 0 0 18px 6px color-mix(in srgb, var(--n) 75%, transparent); }
-
-/* Metodología (prueba): cada título en el color de su número; la línea y su luz en blanco, con el brillo de AMPLIFIA */
-#metodo .rm-col .cap-title { color: var(--n); }
+/* Metodología: la línea y su luz en blanco, con el brillo de AMPLIFIA */
 #metodo .rm-line i { background: #fff; box-shadow: 0 0 6px rgba(255,255,255,0.9), 0 0 18px rgba(255,255,255,0.45); }
 #metodo .rm-line i::after { background: #fff; box-shadow: 0 0 10px 2px rgba(255,255,255,0.95), 0 0 26px 6px rgba(255,255,255,0.5); }
 #metodo .rm-spark { background: #fff; box-shadow: 0 0 10px 3px rgba(255,255,255,0.95), 0 0 30px 8px rgba(255,255,255,0.45); }
@@ -2010,22 +1995,37 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
   #servicios .svs-head { gap: 0.6vw; }
 }
 
-/* Metodología (ajuste): títulos solo con contorno, en el color de su número (como los números);
-   los puntos de la línea en blanco — solo se encienden en su color cuando pasa la luz */
-#metodo .rm-col .cap-title { color: transparent; -webkit-text-stroke: 1.2px var(--n); }
-#metodo .rm-col::before { background: #fff; }
-#metodo .rm-col.on::before { animation-name: rmPulseW; }
-@keyframes rmPulseW { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,0.55); } 100% { box-shadow: 0 0 0 22px rgba(255,255,255,0); } }
-#metodo .rm-col.hit::before { background: var(--n); }
 @media (min-width: 861px) { #servicios .svs-in { padding-bottom: calc(var(--r, 28px) + 4vh); } }
 
-/* Metodología (prueba 3): números en contorno blanco y títulos blancos llenos; cuando la luz pasa por el nodo,
-   el nodo, el número y el título se encienden en verde lima y vuelven al blanco */
-#metodo .rm-col:nth-child(n) { --n: var(--lime); }
-#metodo .rm-num, #metodo .rm-col.on .rm-num { -webkit-text-stroke-color: rgba(255,255,255,0.9); transition: -webkit-text-stroke-color 0.35s ease, filter 0.35s ease; }
-#metodo .rm-col .cap-title { color: #fff; -webkit-text-stroke: 0; transition: color 0.35s ease, text-shadow 0.35s ease; }
-#metodo .rm-col.hit .rm-num { -webkit-text-stroke-color: var(--lime); filter: drop-shadow(0 0 8px rgba(215,242,74,0.6)); transition-duration: 0.12s; }
-#metodo .rm-col.hit .cap-title { color: var(--lime); text-shadow: 0 0 14px rgba(215,242,74,0.55); transition-duration: 0.12s; }
+/* Metodología: números en contorno blanco y títulos blancos; cuando la luz pasa por el nodo, el nodo, el número y el título se encienden en verde lima
+   y quedan así hasta que la luz sale del 04.
+   La luz pasa sin parar, así que nada se vuelve a dibujar: el número y el título llevan una copia blanca y otra verde (data-t lo pone rmDeco en v2.js) y el nodo
+   lleva la suya (.rm-luz). Solo se cruzan sus transparencias. Antes cambiaban el color, el resplandor y la sombra, y había que rehacer todo en cada cuadro. */
+#metodo .rm-num { position: relative; -webkit-text-stroke-color: rgba(255,255,255,0.9); }
+#metodo .rm-col .cap-title { color: #fff; }
+#metodo .rm-num[data-t] { -webkit-text-stroke-color: transparent; }
+#metodo .cap-title .w[data-t] { color: transparent; }
+#metodo :is(.rm-num, .w)[data-t]::before, #metodo :is(.rm-num, .w)[data-t]::after { content: attr(data-t); content: attr(data-t) / ""; position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; transition: opacity 0.35s ease; }
+#metodo .rm-num[data-t]::before { -webkit-text-stroke-color: rgba(255,255,255,0.9); }
+#metodo .rm-num[data-t]::after { -webkit-text-stroke-color: var(--lime); filter: drop-shadow(0 0 8px rgba(215,242,74,0.5)); opacity: 0; }
+#metodo .w[data-t]::before { color: #fff; }
+#metodo .w[data-t]::after { color: var(--lime); text-shadow: 0 0 14px rgba(215,242,74,0.45); opacity: 0; }
+#metodo .lit :is(.rm-num, .w)::before { opacity: 0; }
+#metodo .lit :is(.rm-num, .w)::after { opacity: 1; }
+#metodo .hit :is(.rm-num, .w)::before, #metodo .hit :is(.rm-num, .w)::after { transition-duration: 0.12s; }
+/* el nodo: punto blanco (::before), su copia verde con resplandor (.rm-luz) y la onda que sale de él (::after, detrás del punto) */
+#metodo .rm-col { isolation: isolate; }
+#metodo .rm-col::before { background: #fff; }
+#metodo .rm-col::after, #metodo .rm-luz { content: ""; position: absolute; left: 50%; top: 0; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: #fff; opacity: 0; pointer-events: none; }
+#metodo .rm-col::after { z-index: -1; }
+#metodo .rm-col.on::after { animation: rmOnda 2.4s ease-out 0.6s 2; }
+#metodo .rm-luz { background: var(--lime); transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.3, 1.7, 0.5, 1); }
+#metodo .rm-luz::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 3px rgba(215,242,74,0.25), 0 0 12px 3px rgba(215,242,74,0.55); opacity: 0; transition: opacity 0.35s ease 0.6s; }
+#metodo .lit .rm-luz { opacity: 1; }
+#metodo .hit .rm-luz::after { opacity: 1; transition-delay: 0s; }
+#metodo .rm-col.hit::before, #metodo .hit .rm-luz { transform: scale(1.8); }
+#metodo .rm-col.hit::after { animation: none; }
+@keyframes rmOnda { from { opacity: 0.55; } to { opacity: 0; transform: scale(3.933); } }   /* de 15 a 59 px: 22 más de cada lado */
 
 /* ===== Servicios (propuesta 2): tres arcos (ventana de arco) con todo el contenido adentro =====
    Símbolo y nombre en la parte curva, descripción, lo que se recibe con puntos lima y el botón al pie.
@@ -2069,22 +2069,17 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
 .sva { border-radius: 50% 50% 1.6vw 1.6vw / 13vw 13vw 1.6vw 1.6vw; }
 @media (max-width: 860px) { .sva { border-radius: 50% 50% 22px 22px / 160px 160px 22px 22px; } }
 
-/* Metodología: las etapas por las que ya pasó la luz quedan encendidas en lima hasta que la luz sale del 04 */
-#metodo .rm-col.lit::before { background: var(--lime); box-shadow: 0 0 0 3px rgba(215,242,74,0.25), 0 0 12px 3px rgba(215,242,74,0.55); }
-#metodo .rm-col.lit .rm-num { -webkit-text-stroke-color: var(--lime); filter: drop-shadow(0 0 8px rgba(215,242,74,0.5)); }
-#metodo .rm-col.lit .cap-title { color: var(--lime); text-shadow: 0 0 14px rgba(215,242,74,0.45); }
-
 /* Servicios (arcos): símbolos al doble y letras más grandes, sin salir del contenedor */
 @media (min-width: 861px) {
   .sva { padding: 2.6vw 2vw 1.8vw; }
   .sva-ic { margin-top: 1.4vw; }
   .sva-ic svg { width: 5.8vw; height: 5.8vw; filter: drop-shadow(0 0 8px rgba(215,242,74,0.45)); }
   .sva-t { margin-top: 0.8vw; font-size: 2.45vw; min-height: 2.1em; justify-content: center; text-align: center; line-height: 1.02; }
-  .sva-lead { font-size: 1.12vw; }
+  .sva-lead { font-size: max(13px, 1.12vw); }
   .sva-list { margin-top: 1vw; padding-top: 0.9vw; gap: 0.5vw; }
-  .sva-list li { font-size: 1.08vw; padding-left: 1.1vw; }
+  .sva-list li { font-size: max(13px, 1.08vw); padding-left: max(13px, 1.1vw); }
   .sva .sva-list { margin-bottom: 1.1vw; }
-  .sva-cta { font-size: 1.1vw; padding: 0.75vw 1.6vw; }
+  .sva-cta { font-size: max(13px, 1.1vw); padding: max(9px, 0.75vw) 1.6vw; }
   .sva-grid { gap: 1.8vw; padding: 0 1vw; }
 }
 @media (max-width: 860px) { .sva-ic svg { width: 76px; height: 76px; } .sva-t { font-size: 34px; } .sva-lead, .sva-list li { font-size: 15.5px; } }
@@ -2114,13 +2109,12 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
   /* Rendimiento en "¿Cuándo necesitas Amplifia?" y alrededores: sin filtros ni sombras grandes (pesan en GPUs de teléfono) */
   .sg-row .sg-wm, .sg-row .sg-inner .sg-ic, .sva-ic svg { filter: none; }
   .sg-row .sg.is-open:nth-child(n) { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent), 0 0 14px color-mix(in srgb, var(--c) 30%, transparent); }
-  .manif-text em, .manif-text.is-linked em { transition: none; }
-  .manif-text.is-linked em { text-shadow: 0 0 12px rgba(215,242,74,0.4); }
+  .manif-text em .w::after { text-shadow: 0 0 12px rgba(215,242,74,0.4); transition: none; }
 }
 /* Celular: sin brillos con filtro (pesan en GPUs de teléfono) y Ampli sin animar las barras cuando "habla"
    (su globo no se muestra en celular, así que esa animación no se ve) */
 @media (max-width: 860px) {
-  .card-icon, .qh-ic, .qs-ic, .svo-ic svg, .sva-ic svg, #metodo .rm-col.hit .rm-num, #metodo .rm-col.lit .rm-num { filter: none; }
+  .card-icon, .qh-ic, .qs-ic, .svo-ic svg, .sva-ic svg, #metodo .rm-num[data-t]::after { filter: none; }
 }
 
 /* Celular: frase de la portada un poco más abajo (sin mover "Grupo AMPLIFIA") */
@@ -2145,9 +2139,11 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
   #metodo.rm-v .rm-num { grid-column: 1; font-size: 46px; line-height: 1; }
   #metodo.rm-v .rm-col .cap-title { grid-column: 2; font-size: 32px; line-height: 1.05; }
   #metodo.rm-v .rm-col p { grid-column: 1 / -1; margin-top: 12px; }
-  #metodo.rm-v .rm-col::before { display: block; left: -29px; top: 41px; width: 12px; height: 12px; background: #fff; animation: none !important; }
-  #metodo.rm-v .rm-col.lit::before { background: var(--lime); box-shadow: 0 0 0 3px rgba(215,242,74,0.22), 0 0 10px 2px rgba(215,242,74,0.5); }
-  #metodo.rm-v .rm-col.hit::before { transform: scale(1.7); background: var(--lime); }
+  #metodo.rm-v .rm-col::before, #metodo.rm-v .rm-luz { display: block; left: -29px; top: 41px; width: 12px; height: 12px; margin: 0; }
+  #metodo.rm-v .rm-col::after { display: none; }
+  #metodo.rm-v .rm-luz::after { box-shadow: 0 0 0 3px rgba(215,242,74,0.22), 0 0 10px 2px rgba(215,242,74,0.5); }
+  #metodo.rm-v .lit .rm-luz::after { opacity: 1; transition-delay: 0s; }
+  #metodo.rm-v .rm-col.hit::before, #metodo.rm-v .hit .rm-luz { transform: scale(1.7); }
 }
 /* ===== Frentes en celular: capa del barrido de luz (solo existe mientras dura la animación) ===== */
 .hz-swipe .card .ring { display: none; }
@@ -2176,7 +2172,7 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
 
 /* Celular: Ampli queda ya construido (invisible) desde la carga, en vez de aparecer de golpe al pasar la portada:
    así el navegador no tiene que armarlo ni medirlo en pleno scroll */
-@media (max-width: 860px) { .ampli.is-hidden { display: flex !important; opacity: 0; visibility: hidden; pointer-events: none; } }
+@media (max-width: 860px), (hover: none) and (any-hover: none) { .ampli.is-hidden { display: flex !important; opacity: 0; visibility: hidden; pointer-events: none; } }
 /* Panel de trayectoria: el nombre es lo que sobresale (verde); el rótulo y los títulos de bloque en blanco suave */
 .wd-tag, .wd-block em { color: rgba(239,236,229,0.62); }
 .wd-body h3 { color: var(--lime); }
@@ -2336,7 +2332,7 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
   grid-template-columns: minmax(220px, 0.48fr) minmax(0, 1.52fr) !important;
   align-items: center !important;
   gap: clamp(24px, 3vw, 48px) !important;
-  padding: clamp(80px, 12vh, 130px) var(--pad) !important;
+  padding: clamp(100px, 12vh, 130px) var(--pad) clamp(80px, 12vh, 130px) !important;   /* arriba nunca menos de 100: en notebooks las tarjetas arrancaban debajo del menú */
   min-height: auto !important;
   overflow: visible !important;
 }
@@ -2408,7 +2404,7 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
   .faq {
     grid-template-columns: 1fr !important;
     align-items: start !important;
-    padding: clamp(64px, 10vh, 96px) var(--pad) !important;
+    padding: clamp(84px, 10vh, 96px) var(--pad) clamp(64px, 10vh, 96px) !important;
     gap: 24px !important;
   }
   .faq-side h2 {
@@ -2474,6 +2470,8 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
 
 @media (min-width:861px){#problema .sg-halo,#problema .sg-ic{will-change:transform}}
 .hero-tag { font-style: normal; }
+/* pantallas muy bajas (celular acostado, notebook con zoom de 150 %): "Scroll" quedaba encima de la frase y el nombre pegado al menú */
+@media (max-height: 540px) { .hero-scroll { display: none; } .hero-copy { padding-top: 56px; } }
 .rm-head .tiny .rm-brand { white-space: nowrap; }
 @media (max-width: 480px) { section#metodologia .rm-head .tiny.tiny, section .rm-head .tiny.tiny.tiny { font-size: 12.5px !important; letter-spacing: .1em !important; gap: 8px !important; } }
 
@@ -2536,8 +2534,10 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
 }
 
 /* ===== Títulos en blanco brillante: el mismo brillo que los símbolos de las tarjetas ===== */
-.t-luz { color: #fff; text-shadow: 0 0 0.02em rgba(255,255,255,0.6), 0 0 0.13em rgba(255,255,255,0.3), 0 0 0.5em rgba(255,255,255,0.14); }
-@media (max-width: 860px) { .t-luz { text-shadow: 0 0 0.02em rgba(255,255,255,0.6), 0 0 0.2em rgba(255,255,255,0.32); } }   /* celular: más liviano */
+:root { --luz: 0 0 0.02em rgba(255,255,255,0.6), 0 0 0.13em rgba(255,255,255,0.3), 0 0 0.5em rgba(255,255,255,0.14); }
+@media (max-width: 860px) { :root { --luz: 0 0 0.02em rgba(255,255,255,0.6), 0 0 0.2em rgba(255,255,255,0.32); } }   /* celular: más liviano */
+.t-luz, .faq .faq-side h2.t-luz { color: #fff; text-shadow: var(--luz); }
+.t-luz :is(em, b) { text-shadow: none; }   /* la palabra clave en verde queda como estaba */
 /* ¿Cuándo necesitas…?: va solo el título, del tamaño del título de las tarjetas; ellas ocupan justo lo que queda de la pantalla */
 .prob-t { font-size: clamp(24px, 7.5vw, 46px); line-height: 1.04; padding-bottom: 0.04em; text-wrap: balance; }
 @media (min-width: 861px) {
@@ -2545,3 +2545,15 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
   #problema .prob-in { height: 100vh; height: 100svh; min-height: 560px; padding-top: clamp(98px, 12.6vh, 122px); padding-bottom: clamp(18px, 4.4vh, 48px); gap: clamp(12px, 2.6vh, 28px); }
   #problema .sg-row { flex: 1 1 0; height: auto; min-height: 340px; max-height: 660px; }
 }
+
+/* ---------- equipo lento (lo decide v2.js, función aLento) ----------
+   La misma página sin lo que más cuesta dibujar: resplandores, sombras difusas, desenfoques y bordes desvanecidos. Los colores, los textos y el movimiento quedan igual. */
+.lento *, .lento *::before, .lento *::after { text-shadow: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.lento .hero-word, .lento .hero-word * { text-shadow: 0 0 6px rgba(255,255,255,0.85), 0 0 18px rgba(215,242,74,0.4) !important; }   /* el nombre en la portada conserva su brillo: se dibuja una sola vez, detrás de la pantalla de carga */
+.lento :is(.ampli-btn, .a-ia, .card-icon, .mf-n i svg, .qh-ic, .qs-ic, .sg-wm, .sg-ic, .svo-ic svg, .sva-ic svg, .rm-num, .aro) { filter: none !important; }
+.lento .ampli-btn svg.ampli-shadow { display: none; }
+.lento :is(.ambient, .ambient *, .hot-plus), .lento .ambient::before, .lento .ambient::after { animation: none !important; }
+.lento :is(.fq-rows, .tr-mq) { -webkit-mask-image: none !important; mask-image: none !important; }
+.lento #metodo .rm-num::after { filter: none !important; }
+.lento #metodo .rm-col::after { display: none; }   /* sin la onda de cada nodo */
+.lento #metodo :is(.rm-num, .w)::before, .lento #metodo :is(.rm-num, .w)::after, .lento #metodo .rm-col::before, .lento #metodo .rm-luz { transition: none !important; }   /* las etapas cambian de color de una vez */
