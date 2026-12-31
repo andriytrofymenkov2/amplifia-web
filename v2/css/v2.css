@@ -483,7 +483,8 @@ html[data-hdr="light"] .rail { color: var(--ink); }
 /* ---------- Quiénes somos: los dos contenedores negros con "+" (como la página anterior) ---------- */
 .us { padding: clamp(110px, 16vh, 190px) var(--pad) clamp(70px, 12vh, 140px); background: var(--ink); color: var(--paper); }
 .us em { color: var(--lime); }
-.who-head { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(20px, 4vw, 64px); align-items: end; margin-bottom: clamp(36px, 7vh, 80px); }
+/* mismas columnas que las fotos de abajo; el último renglón del texto apoya en la misma línea que el título (los navegadores viejos usan "end") */
+.who-head { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 44px); align-items: end; align-items: last baseline; margin-bottom: clamp(36px, 7vh, 80px); }
 .who-close { font-family: var(--serif); font-style: normal; font-size: clamp(17px, 1.7vw, 26px); line-height: 1.4; opacity: 0.78; max-width: 32em; }
 .who-stage { position: relative; }
 .who-cards { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 44px); height: clamp(430px, 64vh, 660px); }
