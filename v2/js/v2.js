@@ -196,8 +196,8 @@
   var suelto = false, calma = false;   /* suelto: el video ya puede correr (hasta ahí lo tapa la pantalla de carga) · calma: terminó la entrada y no queda nada por preparar */
   window.addEventListener("scroll", function () {
     if (!scrolling) { scrolling = true; activeVids.forEach(function (v) { if (v._s === "play") { freeze(v); v.pause(); } }); }
-    clearTimeout(scrollT);
-    scrollT = setTimeout(function () { scrolling = false; activeVids.forEach(function (v) { if (v._s === "play") { var p = v.play(); if (p && p.catch) p.catch(function () {}); unfreeze(v); } }); }, 140);
+    ampliFrena(); clearTimeout(scrollT);
+    scrollT = setTimeout(function () { scrolling = false; activeVids.forEach(function (v) { if (v._s === "play") { var p = v.play(); if (p && p.catch) p.catch(function () {}); unfreeze(v); } }); repasos = 2; ampliLuego(ampli.matches(".speaking, .hint-on") ? 60 : 220); }, 140);
   }, { passive: true });
   /* fluidez de verdad: durante los primeros golpes de rueda (o de dedo) se mira cada cuánto llega un cuadro. Si uno de cada ocho se atrasa,
      el equipo no da (monitor muy grande para la placa, muchos programas abiertos) y pasa a la versión liviana. El cambio se hace en la primera pausa: hacerlo en movimiento sería otro tirón */
@@ -308,20 +308,7 @@
   };
 
 
-  var BH_TIP = 84, BUB_GAP = 8, LINE_PAD = 26;
-  function metodoZone(boxH) {
-    var ln = $(".rm-line"); if (!ln) return null;
-    var lr = ln.getBoundingClientRect(); if (!lr.width) return null;
-    var lineTop = lr.top - LINE_PAD, lineBottom = lr.bottom + LINE_PAD, vh = window.innerHeight;
-    var roomAbove = lineTop - 130 - boxH - (BH_TIP + BUB_GAP + 10);      /* franja + hueco para el globo arriba de todo */
-    if (roomAbove > 20) return { top0: 130, bot: lineTop - boxH - (BH_TIP + BUB_GAP + 10), tipBelow: false };
-    var belowStart = lineBottom + BH_TIP + BUB_GAP + 10, roomBelow = (vh - 24) - boxH - belowStart;
-    if (roomBelow > 20) return { top0: belowStart, bot: vh - 24 - boxH, tipBelow: false };
-    /* casi sin lugar en ningún lado: se usa el que tenga más espacio, con el globo hacia ese mismo lado */
-    if (lineTop - 100 > vh - lineBottom) return { top0: 100, bot: Math.max(100, lineTop - boxH - 6), tipBelow: false };
-    return { top0: Math.min(vh - 24 - boxH, lineBottom + 6), bot: vh - 24 - boxH, tipBelow: true };
-  }
-  var ampli = $("#ampli"), ampliBubble = $("#ampliBubble"), ampliBtn = $("#ampliBtn"), ampliId = null, ampliT = null, ampliShown = null, ampliX = 0, ampliSide = null;
+  var ampli = $("#ampli"), ampliBubble = $("#ampliBubble"), ampliHint = $(".ampli-hint", ampli), ampliBtn = $("#ampliBtn"), ampliT = null, ampliShown = null, ampliSide = null;
   /* sombra de Ampli: una copia quieta y desenfocada detrás del logo, en lugar de un drop-shadow sobre el botón.
      El filtro sobre el botón se recalculaba en cada cuadro mientras las barras del logo se mueven (al "hablar"),
      justo al entrar en "¿Cuándo necesitas Amplifia?". La copia se dibuja una sola vez: mismo aspecto, sin costo. */
@@ -343,85 +330,114 @@
     });
     grupo.parentNode.removeChild(grupo); ampliBtn.insertBefore(capas, sv.nextSibling);
   })();
-  /* Ampli mide dónde hay texto en pantalla y elige un lugar LIBRE, siempre distinto al anterior: nunca se para encima de una palabra */
-  var ampliY = 0, TEXT_SEL = "h1,h2,h3,h4,p,li,label,input,textarea,button:not(.ampli-btn):not(.menu-btn),.tiny,.btn,.nav-cta,.rm-num,.cap-title,.pr-t,.c3d-name,b";
-  var LINE_SEL = ".rm-line, .hz-bar, .gx-dial";
-  function avoidRects() {
-    var out = textRects(), vw = window.innerWidth, vh = window.innerHeight;
-    $$(LINE_SEL).forEach(function (el) {
-      var cs = getComputedStyle(el); if (cs.visibility === "hidden" || cs.display === "none") return;
-      var r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh || !r.width) return;
-      out.push({ left: r.left, right: r.right, top: r.top - 22, bottom: r.bottom + 22 });
-    });
-    return out;
-  }
-  /* Antes esto recorría TODO el texto de la página (150-250 elementos) cada vez que Ampli cambiaba
-     de sección: forzaba al navegador a recalcular el diseño entero en plena animación de scroll —
-     el "tirón" justo al cruzar de una sección a otra. Ahora solo mira la sección actual y sus vecinas
-     (Ampli nunca se para fuera de la sección visible igual), que son apenas un puñado de elementos. */
-  function textScope() {
-    var el = ampliId && document.getElementById(ampliId);
-    if (!el) return null;
-    var roots = [el];
-    if (el.previousElementSibling) roots.push(el.previousElementSibling);
-    if (el.nextElementSibling) roots.push(el.nextElementSibling);
-    return roots;
-  }
-  function textRects() {
-    var out = [], vw = window.innerWidth, vh = window.innerHeight;
-    var roots = textScope();
-    var els = roots ? roots.reduce(function (a, r) { return a.concat($$(TEXT_SEL, r)); }, []) : $$(TEXT_SEL);
-    els.forEach(function (el) {
-      if (el.closest(".ampli, .hdr, .social, .wa, .rail, .menu, .fq-zoom, .progress, .pre")) return;
-      var cs = getComputedStyle(el); if (cs.visibility === "hidden" || cs.display === "none") return;
-      var r0 = el.getBoundingClientRect(); if (r0.bottom < 0 || r0.top > vh || r0.right < 0 || r0.left > vw || !r0.width) return;
-      var rg = document.createRange(); rg.selectNodeContents(el);
-      var rs = rg.getClientRects();
-      for (var i = 0; i < rs.length; i++) { var r = rs[i]; if (r.width > 2 && r.height > 2 && r.bottom > 0 && r.top < vh) out.push(r); }
-    });
-    return out;
-  }
+  /* ---------- la frase y la etiqueta de Ampli no tapan nada ----------
+     Con la página quieta se mira qué hay alrededor de Ampli y se usa el primer lugar libre, del más cercano al más lejano: arriba, al lado o con el
+     globo más angosto. Si donde aparece siempre no molesta, queda ahí. Si no hay ningún lugar libre, espera a la próxima pausa en vez de tapar.
+     Mientras se baja no se mide nada. */
   function hit(r, tr, pad) { return !(r.right + pad < tr.left || r.left - pad > tr.right || r.bottom + pad < tr.top || r.top - pad > tr.bottom); }
-  function ampliBox() { var r = ampli.getBoundingClientRect(); var b = ampliBtn.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; }
-  function ampliPick(avoidNear) {
-    var box = ampliBox(), vw = window.innerWidth, vh = window.innerHeight, rects = avoidRects();
-    var top0 = 100, bot = vh - 24, rows = 14, cands = [], first = ampliSide === null;
-    var mz = ampliId === "metodo" ? metodoZone(box.h) : null;
-    if (mz) { top0 = mz.top0; bot = mz.bot; }
-    /* siempre en la columna del botón de WhatsApp (mismo eje vertical) y por encima de él */
-    var wa = $(".wa").getBoundingClientRect(), alignL = wa.left + wa.width / 2 - box.w / 2;
-    bot = Math.min(bot, wa.top - 12);
-    var cols = 1;
-    for (var c = 0; c < cols; c++) for (var r = 0; r < rows; r++) {
-      var l = alignL, t = top0 + (bot - top0 - box.h) * r / (rows - 1) + (Math.random() - .5) * 20;
-      l = clamp(l, 12, vw - box.w - 12); t = clamp(t, top0, bot - box.h);
-    var me = { left: l, right: l + box.w, top: t, bottom: t + box.h }, BW = 350, BH = 84;
-      var bl = l > vw / 2 ? l + box.w - BW : l, br = bl + BW;
-      var up = { left: bl, right: br, top: t - BH - 8, bottom: t - 8 }, dn = { left: bl, right: br, top: t + box.h + 8, bottom: t + box.h + 8 + BH };
-      var hitsMe = 0, hu = 0, hd = 0;
-      for (var i = 0; i < rects.length; i++) { if (hit(me, rects[i], 4)) hitsMe++; if (up.top > 88 && hit(up, rects[i], 4)) hu++; else if (up.top <= 88) hu += 99; if (dn.bottom < vh - 10 && hit(dn, rects[i], 4)) hd++; else if (dn.bottom >= vh - 10) hd += 99; }
-      var hitsBub = Math.min(hu, hd);
-      var waHit = 0;
-      var d = Math.hypot(l - box.l, t - box.t);
-      cands.push({ l: l, t: t, s: waHit + hitsMe * 1000 + hitsBub * 260 + (d < (avoidNear || 220) ? 500 : 0) + Math.random() * 30 - Math.min(d, 900) / 40 });
+  /* firme: textos, botones, campos, fotos y dibujos, que nunca se tapan · blando: tarjetas y renglones enteros que se tocan, que se evitan si se puede */
+  function ocupado() {
+    var o = { firme: [], blando: [] }, corre = 0, u = escala(), a = ampliBtn.getBoundingClientRect(), g = document.createRange(),
+      z = { left: a.left - 360 * u, right: window.innerWidth, top: a.top - 320 * u, bottom: window.innerHeight + 60 * u };
+    function toca(r) { return r.width > 2 && r.height > 2 && hit(r, z, 0); }
+    /* lo que todavía está entrando viene de más abajo, y a la página le puede faltar un poco para detenerse: todo se cuenta donde va a quedar */
+    function sube(e) {
+      for (var y = corre; e && e.style; e = e.parentNode) if (e.style.transform && e.style.opacity !== "" && e.style.opacity < 1) y += new DOMMatrix(getComputedStyle(e).transform).m42;
+      return y;
     }
-    cands.sort(function (a, b) { return a.s - b.s; });
-    return cands[0];
+    function lugar(r, y) { return y ? { left: r.left, right: r.right, top: r.top - y, bottom: r.bottom - y, width: r.width, height: r.height } : r; }
+    function mide(e) { var r = e.getBoundingClientRect(); return toca(r) && getComputedStyle(e).visibility !== "hidden" ? lugar(r, sube(e)) : null; }
+    function junta(raiz) {
+      for (var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT); w.nextNode();) {
+        if (!/\S/.test(w.currentNode.nodeValue) || !mide(w.currentNode.parentNode)) continue;
+        g.selectNodeContents(w.currentNode); var y = sube(w.currentNode.parentNode);
+        [].forEach.call(g.getClientRects(), function (r) { if (toca(r)) o.firme.push(lugar(r, y)); });
+      }
+      /* las cintas que se mueven solas (logos, preguntas) cuentan enteras: si no, el globo aparecería y desaparecería según qué pase por debajo */
+      $$("a, button, input, textarea, select, .rm-line, .hz-bar, .tr-row, .fq-row", raiz).forEach(function (e) {
+        var r = mide(e); if (r) (e.matches("input, textarea, select, .tr-row, .fq-row") || r.width * r.height < 44e3 * u * u ? o.firme : o.blando).push(r);
+      });
+      $$("img, svg, video, canvas", raiz).forEach(function (e) { var r = mide(e); if (r && r.width < window.innerWidth * 0.6 && getComputedStyle(e).opacity > 0.2) o.firme.push(r); });
+      /* el aro de "¿Qué hacemos?" está dibujado con estilos: se calcula aparte */
+      $$(".qs-panel.is-on", raiz).forEach(function (e) {
+        var r = mide(e), c = getComputedStyle(e, "::before"), d = parseFloat(c.width) / 2, m = d + (parseFloat(c.outlineOffset) || 0), x, y; if (!r || !(m > 0)) return;
+        x = (r.left + r.right) / 2; y = r.top + (parseFloat(c.top) || 0) + d; o.firme.push({ left: x - m, right: x + m, top: y - m, bottom: y + m });
+      });
+    }
+    $$("main > section, .foot").forEach(function (s) {
+      if (!toca(s.getBoundingClientRect())) return;
+      corre = s.id === "frentes" ? 0 : falta();   /* "Frentes" está fijo en la pantalla: ahí nada sube */
+      junta(s); if (s.id === "casos" && $("#saHost").shadowRoot) junta($("#saHost").shadowRoot);   /* "Lo que construimos" vive en su propio documento interno */
+    });
+    return o;
   }
-  function ampliWalkTo(p, done) {
-    var box = ampliBox(), x = gsap.getProperty(ampli, "x"), y = gsap.getProperty(ampli, "y");
-    var to = p.l - (box.l - x), toY = p.t - (box.t - y);
-    var side = p.l > window.innerWidth / 2 ? "R" : "L";
-    ampli.classList.remove("is-open");
-    ampli.classList.add("is-walking");
-    var dist = Math.hypot(to - x, toY - y), dur = Math.min(1.0, 0.4 + dist / 2200);
-    ampli._target = { l: p.l, t: p.t, w: box.w, h: box.h };
-    gsap.to(ampli, { x: to, duration: dur, ease: "sine.inOut", overwrite: true });
-    /* el globo va montado sobre Ampli (es hijo suyo, se mueve solo con él); no hace falta releerlo
-       en cada cuadro mientras camina — eso era leer la posición justo después de escribirla, cuadro
-       a cuadro, forzando a recalcular el diseño en pleno scroll. Se corrige una vez al llegar. */
-    gsap.to(ampli, { y: toY, duration: dur * 1.05, ease: "power2.inOut", onComplete: function () { ampliSide = side; ampli.classList.remove("is-walking"); ampli.classList.toggle("on-right", side === "R"); if (ampliBubble.classList.contains("is-on")) { ampliTips(); ampliFit(ampliBubble); } if (done) done(); } });
+  function libre(r, lista) { var m = 4 * escala(); return !lista.some(function (q) { return hit(r, q, m); }); }
+  /* cada lugar: [ancho del globo (0 = el de siempre), al lado de Ampli o arriba, cuánto se corre hacia arriba]. El primero es el de siempre */
+  var LUGAR_FRASE = [], LUGAR_ETIQUETA = [[0, 1, 0], [0, 0, 0], [0, 1, 20], [0, 1, -20], [0, 0, 20], [0, 1, 40], [0, 0, 40], [0, 0, 60]];
+  [[0, 0], [260, 30], [200, 90]].forEach(function (a) {
+    for (var s = 0; s <= 160; s += 20) LUGAR_FRASE.push([a[0], 0, s, a[1] + s]);
+    [0, 20, -20, -40].forEach(function (s) { LUGAR_FRASE.push([a[0], 1, s, a[1] + 15 + Math.abs(s)]); });
+  });
+  LUGAR_FRASE.sort(function (a, b) { return a[3] - b[3]; });
+  function pone(el, lugares, o) {
+    var u = escala(), p = ampli.getBoundingClientRect(), a = ampliBtn.getBoundingClientRect(), med = {}, ancho = function (l) { el.style.maxWidth = l[0] ? l[0] * u + "px" : ""; };
+    for (var v = 0; v < 2; v++) for (var i = 0; i < lugares.length; i++) {
+      var l = lugares[i], m = med[l[0]];
+      if (!m) { ancho(l); m = med[l[0]] = { w: el.offsetWidth, h: el.offsetHeight, x: p.left + el.offsetLeft, y: p.top + el.offsetTop }; }
+      var x = l[1] ? p.left - (el === ampliHint ? 8 : 14) * u - m.w : a.right - m.w, y = (l[1] ? a.top + a.height / 2 - m.h / 2 : a.top - 8 * u - m.h) - l[2] * u;
+      var r = { left: x, right: x + m.w, top: y, bottom: y + m.h };
+      if (x < 14 || y < 90 * u || r.bottom > window.innerHeight - 14 || !libre(r, o.firme) || (!v && i && !libre(r, o.blando))) continue;
+      ancho(l); el.style.translate = Math.round(x - m.x) + "px " + Math.round(y - m.y) + "px"; el._r = r;
+      return true;
+    }
+    return false;
   }
+  var frase = null, resta = 0, desde = 0, etiqueta = false, etiquetaT = null, miraT = null, repasos = 0;   /* frase: la que falta decir o se está diciendo · resta: cuánto le queda a la vista */
+  /* el desplazamiento suave tarda más de un segundo en detenerse del todo y el final casi no se nota: apenas faltan unos pocos píxeles ya se mira.
+     Si se esperara al final, la frase quedaría todo ese rato encima de lo que acaba de llegar */
+  var casi = false;
+  function falta() { return lenis && lenis.isScrolling === "smooth" ? lenis.targetScroll - lenis.animatedScroll : 0; }
+  function ampliFrena() {
+    if (!lenis || lenis.isScrolling !== "smooth") { casi = false; return; }
+    var f = Math.abs(falta()); if (f > 60) casi = false; else if (f < 24 && !casi) { casi = true; ampliLuego(0); }
+  }
+  function ampliLuego(ms) { clearTimeout(miraT); miraT = setTimeout(ampliMira, ms); }
+  function ampliCalla() {
+    clearTimeout(ampliT); if (ampliBubble.classList.contains("is-on")) resta -= performance.now() - desde;
+    ampliBubble.classList.remove("is-on"); ampli.classList.remove("speaking");
+  }
+  function ampliMira() {
+    var c = ampli.classList, habla = ampliBubble.classList.contains("is-on"), avisa = c.contains("hint-on");
+    if ((scrolling && !casi) || !(frase || etiqueta) || c.contains("is-hidden") || c.contains("is-open") || body.classList.contains("en-pie")) return;
+    /* después de frenar hay textos que todavía se están acomodando (tarjetas que aparecen, el carrusel que termina de llegar): se repasa dos veces */
+    if (repasos-- > 0) ampliLuego(700);
+    var o = ocupado();
+    if (habla) {
+      if (libre(ampliBubble._r, o.firme)) return;
+      ampliCalla(); if (resta < 3500) frase = null;   /* si ya estuvo tres segundos a la vista, se leyó: no vuelve */
+      return ampliLuego(380);   /* se apaga y vuelve en un lugar libre */
+    }
+    if (frase) {
+      if (ampliBubble._frase !== frase) { ampliBubble._frase = frase; ampliBubble.innerHTML = AMPLI_LINES[frase]; }
+      if (pone(ampliBubble, LUGAR_FRASE, o)) {
+        c.remove("hint-on"); c.add("speaking"); ampliBubble.classList.add("is-on"); desde = performance.now();
+        ampliT = setTimeout(function () { frase = null; ampliCalla(); ampliLuego(400); }, Math.max(3000, resta));
+        return;
+      }
+    }
+    if (!etiqueta || (avisa && libre(ampliHint._r, o.firme))) return;
+    if (avisa) { c.remove("hint-on"); return ampliLuego(380); }
+    if (!pone(ampliHint, LUGAR_ETIQUETA, o)) return;
+    c.add("hint-on");
+    if (phone && !etiquetaT) etiquetaT = setTimeout(function () { etiqueta = false; c.remove("hint-on"); }, 7000);
+  }
+  /* si algo cambió de lugar sin desplazarse (una señal que se abre, una pestaña), se vuelve a mirar */
+  ["click", "transitionend"].forEach(function (t) {
+    document.addEventListener(t, function (e) {
+      if (!scrolling && !ampli.contains(e.target) && (ampliBubble.classList.contains("is-on") || ampli.classList.contains("hint-on"))) ampliLuego(t === "click" ? 700 : 250);
+    }, { passive: true });
+  });
+  function ampliBox() { var b = ampliBtn.getBoundingClientRect(); return { l: b.left, t: b.top, w: b.width, h: b.height }; }
   /* Ampli queda fijo justo arriba del botón de WhatsApp, en su mismo eje */
   function ampliDock() {
     var bx = ampliBox(); if (!bx.h) { ampliSide = null; return; }   /* en la portada está apagado y mide cero: si se ubicara ahí (al cambiar el zoom, o en una tablet acostada) quedaría fuera de la pantalla. Se ubica al aparecer */
@@ -429,40 +445,12 @@
     gsap.set(ampli, { x: wa.left + wa.width / 2 - bx.w / 2 - (bx.l - x0), y: y0 + (wa.top - 12 - (bx.t + bx.h)) });
     ampliSide = "R"; ampli.classList.add("on-right");
   }
-  function ampliWalk(id, done) {
-    if (ampliSide === null) ampliDock(); if (done) done(); return;
-
-    if (ampliSide === null) {
-      var p0 = ampliPick(0), bx = ampliBox(), x0 = gsap.getProperty(ampli, "x"), y0 = gsap.getProperty(ampli, "y");
-      gsap.set(ampli, { x: p0.l - (bx.l - x0), y: p0.t - (bx.t - y0) }); ampliSide = p0.l > window.innerWidth / 2 ? "R" : "L"; ampli.classList.toggle("on-right", ampliSide === "R"); if (done) done(); return;
-    }
-    ampliWalkTo(ampliPick(260), done);
-  }
-  /* si Ampli está en la parte de arriba, el globo y el panel se abren hacia abajo para no salirse de la pantalla */
-  function ampliTips(tb) {
-    var b = tb || ampliBox(), rs = avoidRects(), vh = window.innerHeight, BW = 350, BH = ampliBig ? 330 : 84, right = b.l + b.w / 2 > window.innerWidth / 2;
-    var bl = right ? b.l + b.w - BW : b.l, br = bl + BW;
-    var up = { left: bl, right: br, top: b.t - BH - 8, bottom: b.t - 8 }, dn = { left: bl, right: br, top: b.t + b.h + 8, bottom: b.t + b.h + 8 + BH }, hu = up.top < 90 ? 99 : 0, hd = dn.bottom > vh - 10 ? 99 : 0;
-    for (var i = 0; i < rs.length; i++) { if (hit(up, rs[i], 4)) hu++; if (hit(dn, rs[i], 4)) hd++; }
-    ampli.classList.toggle("tip-below", phone ? (hd < hu || (hd === hu && b.t < 270)) : false);
-    ampli.classList.toggle("on-right", right);
-  }
-  function ampliFitNow(el) {
-    el.style.translate = "0 0";
-    var r = el.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, dx = 0, dy = 0, m = 14;
-    if (r.right > vw - m) dx = vw - m - r.right;
-    if (r.left + dx < m) dx = m - r.left;
-    if (r.bottom > vh - m) dy = vh - m - r.bottom;
-    if (r.top + dy < 90) dy = 90 - r.top;
-    el.style.translate = dx + "px " + dy + "px";
-  }
-  function ampliFit(el, target) {
+  /* el chat se abre hacia arriba de Ampli y se acomoda para no salirse de la pantalla */
+  function ampliFit(el) {
     el.style.translate = "0 0";
     requestAnimationFrame(function () {
       var r = el.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, dx = 0, dy = 0, m = 14;
       if (vh < 616) { var p = ampli.getBoundingClientRect(); r = { left: p.left + el.offsetLeft, top: p.top + el.offsetTop }; r.right = r.left + el.offsetWidth; r.bottom = r.top + el.offsetHeight; }   /* pantalla muy baja: el lugar justo, sin el empujón de la animación de apertura */
-      /* si Ampli todavía está caminando, se mide donde va a estar (destino), no donde está ahora */
-      if (target) { var cb = ampliBtn.getBoundingClientRect(); var sx = target.l - cb.left, sy = target.t - cb.top; r = { left: r.left + sx, right: r.right + sx, top: r.top + sy, bottom: r.bottom + sy }; }
       if (r.right > vw - m) dx = vw - m - r.right;
       if (r.left + dx < m) dx = m - r.left;
       if (r.bottom > vh - m) dy = vh - m - r.bottom;
@@ -470,23 +458,17 @@
       el.style.translate = dx + "px " + dy + "px";
     });
   }
-  var ampliHintKick = null, ampliPinned = 0, dragging = false, dragMoved = false;
+  var ampliHintKick = null;
   function ampliSay(id) {
     if (!ampliBubble || AMPLI_LINES[id] === undefined) return;
-    ampliId = id; clearTimeout(ampliT);
-    if (id === "hero") { ampli.classList.add("is-hidden"); ampli.classList.remove("is-open"); ampliBubble.classList.remove("is-on"); return; }
+    ampliCalla(); frase = null; ampli.classList.remove("hint-on");
+    if (id === "hero") { ampli.classList.add("is-hidden"); ampli.classList.remove("is-open"); return; }
     ampli.classList.remove("is-hidden");
     if (ampliHintKick) ampliHintKick();
-    ampliBubble.classList.remove("is-on");
-    ampliWalk(id, null);
-    /* en pantallas de celular el globo no se muestra (display:none): no se arma ni se mide. Antes, en cada sección, Ampli leía la posición
-       de decenas de textos para acomodarlo: ~40 ms de trabajo perdido justo al cambiar de sección. */
-    if (window.matchMedia("(max-width: 860px)").matches) return;
-    ampliT = setTimeout(function () {
-      if (ampliId !== id) return;
-      ampliTips(ampli._target); ampliBubble.innerHTML = AMPLI_LINES[id]; ampliBubble.classList.add("is-on"); ampli.classList.add("speaking"); ampliFitNow(ampliBubble);
-      ampliT = setTimeout(function () { ampliBubble.classList.remove("is-on"); ampli.classList.remove("speaking"); }, 6500);
-    }, 120);
+    if (ampliSide === null) ampliDock();
+    /* en pantallas de celular la frase no se muestra (display:none): queda solo la etiqueta */
+    if (!window.matchMedia("(max-width: 860px)").matches) { frase = id; resta = 6500; }
+    ampliLuego(360);
   }
   /* los ojos siguen al mouse */
   if (!phone) {
@@ -496,8 +478,7 @@
       pupils.forEach(function (p) { p.style.transform = "translate(" + (dx / d * k).toFixed(2) + "px," + (dy / d * k).toFixed(2) + "px)"; }); }); } }, { passive: true });
   }
   /* panel: se abre con un toque y lleva al diagnóstico */
-  var ampliBig = false;
-  function ampliOpen(o) { ampliBig = o; if (o) { ampliTips(); ampliFit($("#ampliPanel")); } ampli.classList.toggle("is-open", o); ampliBtn.setAttribute("aria-expanded", o ? "true" : "false"); if (o) { clearTimeout(ampliT); ampliBubble.classList.remove("is-on"); } }
+  function ampliOpen(o) { if (o) ampliFit($("#ampliPanel")); ampli.classList.toggle("is-open", o); ampliBtn.setAttribute("aria-expanded", o ? "true" : "false"); if (o) { frase = null; ampliCalla(); } }
   ampliBtn.addEventListener("click", function () { if (ampli.classList.contains("is-open")) ampliOpen(false); else if (phone) ampliOpen(true); else { ampliOpen(true); } });
     $("#ampliX").addEventListener("click", function () { ampliOpen(false); });
   $(".ampli-cta").addEventListener("click", function () { ampliOpen(false); });
@@ -545,11 +526,11 @@
     var seen = false; try { seen = sessionStorage.getItem("ampliSeen") === "1"; } catch (e) {}
     if (seen) { ampli.classList.add("seen"); return; }
     var kicked = false;
-    ampliHintKick = function () { if (kicked) return; kicked = true; setTimeout(function () { ampli.classList.add("hint-on"); if (phone) setTimeout(function () { ampli.classList.remove("hint-on"); }, 7000); }, 5000); };
-    ampliBtn.addEventListener("click", function () { ampli.classList.add("seen"); ampli.classList.remove("hint-on"); try { sessionStorage.setItem("ampliSeen", "1"); } catch (e) {} });
+    ampliHintKick = function () { if (kicked) return; kicked = true; setTimeout(function () { etiqueta = !ampli.classList.contains("seen"); ampliLuego(0); }, 5000); };
+    ampliBtn.addEventListener("click", function () { etiqueta = false; ampli.classList.add("seen"); ampli.classList.remove("hint-on"); try { sessionStorage.setItem("ampliSeen", "1"); } catch (e) {} });
   })();
   var ampliIdle = null;
-  window.addEventListener("resize", function () { clearTimeout(ampliIdle); ampliIdle = setTimeout(function () { if (ampliSide !== null) ampliDock(); }, 300); });
+  window.addEventListener("resize", function () { clearTimeout(ampliIdle); ampliIdle = setTimeout(function () { if (ampliSide === null) return; ampliDock(); ampliCalla(); ampli.classList.remove("hint-on"); ampliLuego(60); }, 300); });
 
   /* "la primera vez que llega a la pantalla": lo avisa el navegador, sin medir posiciones. Antes cada aviso medía la página al armarse
      (decenas de cálculos de diseño seguidos). El margen de arriba es enorme a propósito: si se pasó de largo, también cuenta como llegado. */
@@ -572,8 +553,10 @@
      En un equipo rápido entra todo en la carga, sin alargarla. En uno lento se le da un tope de tiempo y lo que falta se dibuja de a poco,
      con la portada ya quieta y solo mientras no se empiece a bajar. En las visitas siguientes el navegador ya los tiene guardados y no cuesta nada. */
   function sgDeco(p) {
-    var ic = $(".sg-ic", p);
-    if (ic) { var wm = ic.cloneNode(true); wm.setAttribute("class", "sg-wm"); p.insertBefore(wm, p.firstChild); p.insertAdjacentHTML("afterbegin", '<i class="sg-halo" aria-hidden="true"></i><i class="sg-tick" aria-hidden="true"></i>'); }
+    /* lo que se ve con la tarjeta cerrada va junto en un grupo: al abrirse se funde de una vez, como una sola lámina */
+    var ic = $(".sg-ic", p), cer = document.createElement("div"); cer.className = "sg-cer";
+    if (ic) { var wm = ic.cloneNode(true); wm.setAttribute("class", "sg-wm"); cer.innerHTML = '<i class="sg-halo" aria-hidden="true"></i><i class="sg-tick" aria-hidden="true"></i>'; cer.appendChild(wm); }
+    cer.appendChild($(".sg-vt", p)); p.insertBefore(cer, p.firstChild);
     p.insertAdjacentHTML("beforeend", '<i class="sg-prog" aria-hidden="true"></i>');
   }
   function ringDeco(c) { c.insertAdjacentHTML("beforeend", '<i class="ring" aria-hidden="true"><b></b></i>'); }
@@ -588,14 +571,23 @@
   /* con sus propios degradados: los del original no sirven mientras está escondido */
   function propios(m) { m.innerHTML = m.innerHTML.replace(/id="|url\((&quot;)?#/g, "$&en-"); }
   function alta(m) { m.style.minHeight = "100vh"; }
+  /* las tarjetas de "¿Cuándo necesitás…?", quietas y a medio abrir, con las medidas de la fila real: mientras se abren cada parte va en su propia lámina,
+     y según el tamaño la placa arma efectos distintos. En celular se abren sin fundido: alcanza con las quietas */
+  function quietas(m) { $$(".sg", m).forEach(sgDeco); }
+  function altoReal(m) { if (window.innerWidth <= 860) return; var alto = $("#sgRow").clientHeight + "px"; m.style.setProperty("--rh", alto); m.style.height = m.style.maxHeight = alto; }
+  function aMedias(m) {
+    var s = $$(".sg", m); quietas(m);
+    m.classList.add("se-abre"); m.style.setProperty("--cols", "2.7fr 2.7fr 1fr 1fr 1fr");
+    s.slice(0, 2).forEach(function (p) { $(".sg-cer", p).style.opacity = 0.5; $(".sg-open", p).style.cssText = "opacity:.5;visibility:visible"; });
+  }
   var clase = function (n) { return function (m) { m.classList.add.apply(m.classList, n.split(" ")); }; };
-  /* sección: [pieza, cómo se enciende, cómo se enciende lo que la rodea] */
+  /* sección: [pieza, cómo se enciende, cómo se enciende lo que la rodea, qué se le mide al original justo antes de dibujarla] */
   var MUESTRAS = {
     hero: [[".shade-hero", function (m) { m.style.opacity = 1; m.style.transform = "scale(1.003)"; }]],
-    ampli: [[".ampli-btn", propios, aLaVista], [".ampli-bubble", function (m) { m.className += " is-on"; m.innerHTML = "<b>Ampli</b>"; }, function (m) { m.className = "ampli"; }]],
+    ampli: [[".ampli-btn", function (m) { propios(m); $(".ampli-pulse", m).style.opacity = 1; }, aLaVista], [".ampli-hint", function (m) { m.style.opacity = 1; }, aLaVista], [".ampli-bubble", function (m) { m.className += " is-on"; m.innerHTML = "<b>Ampli</b>"; }, function (m) { m.className = "ampli"; }]],
     casos: [[".blocks"], [".view.on .sl-row", function (m) { var c = $(".sl-c", m); if (c) { c.style.setProperty("--x", "50%"); c.style.setProperty("--xc", "50%"); } }, function (m) { $(".stage", m).classList.remove("espera"); }]],
     manifiesto: [["#manifText", function (m) { m.className += " is-linked"; $("em", m).innerHTML = '<div class="w" data-t="Ampli" style="position:relative;display:inline-block">Ampli</div>'; }], ["#mfNet", function (m) { $$(".mf-n", m).forEach(clase("on")); }]],
-    problema: [[".ambient", null, alta], ["#sgRow", function (m) { $$(".sg", m).forEach(sgDeco); }]],
+    problema: [[".ambient", null, alta], ["#sgRow", quietas, null, altoReal]].concat(window.innerWidth > 860 ? [["#sgRow", aMedias, null, altoReal]] : []),
     "que-hacemos": [[".qs-item.is-on"], [".qs-panel.is-on"]],
     "tu-mapa": [["#dxRadar"]],
     frentes: [[".card", function (m) { ringDeco(m); var r = $(".ring", m); r.style.cssText = "display:block;opacity:1"; r.firstChild.style.transform = "rotate(30deg)"; }]],
@@ -613,7 +605,7 @@
     var casa = sec.id === "casos" ? ($("#saHost") || {}).shadowRoot : body;
     if (casa) (MUESTRAS[sec.id] || []).forEach(function (q) {
       var e = $(q[0], casa === body ? sec : casa); if (!e) return;
-      var m = taller.importNode(e, true), p = e.parentNode, caja = document.createElement("div");
+      var m = taller.importNode(e, true), pieza = m, p = e.parentNode, caja = document.createElement("div");
       if (q[1]) q[1](m);
       [m].concat($$(".split", m)).forEach(function (t) { if (t.classList.contains("split")) t.classList.add("is-split"); });   /* los títulos esperan escondidos hasta que se parten en palabras */
       $$("video, script, iframe", m).forEach(function (v) { v.parentNode.removeChild(v); });
@@ -624,14 +616,14 @@
       if (q[2]) q[2](m);
       caja.className = "ensayo"; caja.setAttribute("aria-hidden", "true"); caja.inert = true;
       caja.style.cssText = "position:fixed;left:0;top:0;z-index:2147483647;opacity:.002;width:100vw;min-height:240px;max-height:100vh;overflow:hidden;pointer-events:none;will-change:transform";
-      caja.appendChild(m); caja._casa = casa; caja._sec = sec; cola.push(caja);
+      caja.appendChild(m); caja._casa = casa; caja._sec = sec; if (q[3]) caja._mide = function () { q[3](pieza); }; cola.push(caja);
     });
     /* con un procesador lento dibujarlas acá demora la apertura: quedan listas para después (ver prepara). Todavía no se sabe si lo es, pero el arranque
        ya da la pista: 15 a 40 ms en una compu común, 40 a 180 en una vieja. Si al final no era lenta, se dibujan con la portada quieta (ver sigueEnsayo) */
     while (cola.length && gasto < TOPE && !lento && !sospecha) { var t = performance.now(); dibuja(); gasto += performance.now() - t; }
   }
   function dibuja() {
-    var caja = cola.shift(); caja._casa.appendChild(caja); void caja.offsetHeight; ensayos.push(caja);
+    var caja = cola.shift(); if (caja._mide) caja._mide(); caja._casa.appendChild(caja); void caja.offsetHeight; ensayos.push(caja);
     if (!limpiando) limpiaEnsayos();
   }
   /* lo que no entró en la carga: una lámina por vez, con la portada quieta. En un equipo lento cada una frena el video de la portada: ahí espera, igual que si ya se está bajando */
@@ -708,7 +700,7 @@
      cortina en movimiento, para que ese trabajo pesado no le robe cuadros justo al efecto de entrada */
   function build() {
     buildHero();
-    if (phone) ampliWalk("hero", null);   /* celular: deja a Ampli ubicado y armado desde ahora (invisible), no en pleno scroll */
+    if (phone && ampliSide === null) ampliDock();   /* celular: deja a Ampli ubicado y armado desde ahora (invisible), no en pleno scroll */
 
     var steps = [], destino = null, corrido = 0, cargando = body.classList.contains("is-loading"), trabajo = 0, armado = 0;
     function alDestino() { if (destino && !finished) window.scrollTo(0, destino.getBoundingClientRect().top + window.pageYOffset + corrido); }
@@ -767,27 +759,38 @@
     });
     steps.push(function () {
     /* 03 · el problema: cinco paneles verticales; uno se abre solo, en celular se abre con un toque */
-    var sgs = $$("#sgRow .sg"), sgCur = 0, sgStarted = false, sgOn = false, sgHeld = false, sgTimer = null;
+    var sgs = $$("#sgRow .sg"), sgCur = 0, sgStarted = false, sgOn = false, sgHeld = false, sgTimer = null, sgFin = null, sgAnchos = null;
     var sgStack = window.matchMedia("(max-width: 860px)");
     /* mientras se scrollea, los paneles que pasan debajo del mouse quieto no se abren (evita rehacer el diseño de la fila en pleno desplazamiento) */
     /* …pero apenas el scroll se detiene (el desplazamiento suave sigue un rato después de soltar la rueda), se abre el panel que quedó
        debajo del mouse, aunque el mouse no se haya movido: antes ese panel se "perdía" y había que salir y volver a entrar */
-    var sgScrollAt = 0, sgEndT = null;
+    var sgScrollAt = 0, sgWheelAt = 0, sgEndT = null;
     function sgHoverCheck() {
       if (sgStack.matches) return;
       for (var k = 0; k < sgs.length; k++) if (sgs[k].matches(":hover")) { if (k !== sgCur || !sgs[k].classList.contains("is-open")) sgPick(k); return; }
     }
     function sgMark() { sgScrollAt = Date.now(); clearTimeout(sgEndT); sgEndT = setTimeout(sgHoverCheck, 180); }
-    window.addEventListener("wheel", sgMark, { passive: true }); window.addEventListener("scroll", sgMark, { passive: true });
-    function sgShow(i) { if (i === sgCur && sgs[i].classList.contains("is-open")) return; sgCur = i; sgs.forEach(function (p, k) { p.classList.toggle("is-open", k === i); p.setAttribute("aria-expanded", k === i ? "true" : "false"); }); }
+    window.addEventListener("wheel", function () { sgWheelAt = Date.now(); sgMark(); }, { passive: true }); window.addEventListener("scroll", sgMark, { passive: true });
+    function sgShow(i) { if (i === sgCur && sgs[i].classList.contains("is-open")) return; sgCur = i; sgs.forEach(function (p, k) { p.classList.toggle("is-open", k === i); p.setAttribute("aria-expanded", k === i ? "true" : "false"); });
+      sgCols();
+      sgRow.classList.add("se-abre"); clearTimeout(sgFin); sgFin = setTimeout(function () { sgRow.classList.remove("se-abre"); }, 760); }
+    /* anchos en píxeles enteros de la pantalla, y pares porque lo de adentro va centrado: con decimales, al terminar de abrirse, los bordes y las letras se
+       acomodarían de golpe un píxel. Se calculan al armar la página y al cambiar el tamaño o el zoom, y ahí se aplican sin animar */
+    function sgCols() { sgRow.style.setProperty("--cols", sgs.map(function (p, k) { return sgAnchos ? sgAnchos[k === sgCur ? 1 : 0] + "px" : k === sgCur ? "4.4fr" : "1fr"; }).join(" ")); }
+    function sgMide(ancho, gap) {
+      var d = window.devicePixelRatio || 1, n = sgs.length - 1, par = function (v) { return 2 * Math.floor(v * d / 2 + 0.01) / d; }, g = Math.round(gap * d) / d, t = ancho - g * n, c = par(t / (n + 4.4));
+      sgAnchos = c > 0 ? [c, par(t - c * n)] : null;
+      sgRow.style.transition = "none"; sgRow.style.columnGap = g + "px"; sgCols(); void sgRow.offsetWidth; sgRow.style.transition = "";
+    }
     function sgProg(i, on) { sgs.forEach(function (p, k) { var pg = $(".sg-prog", p); if (!pg) return; pg.classList.remove("run"); if (on && k === i) { void pg.offsetWidth; pg.classList.add("run"); } }); }
     function sgSchedule() { clearTimeout(sgTimer); if (true) { sgProg(-1, false); return; } if (sgStarted && sgOn && !sgHeld) { sgTimer = setTimeout(function () { sgShow((sgCur + 1) % sgs.length); sgSchedule(); }, 3600); sgProg(sgCur, true); } else sgProg(-1, false); }
     function sgPick(i) { if (!sgStarted) return; sgHeld = true; clearTimeout(sgTimer); sgShow(i); }
     function sgRelease() { sgHeld = false; clearTimeout(sgTimer); sgTimer = setTimeout(sgSchedule, 2400); }
     sgs.forEach(function (p, i) {
       p.addEventListener("mouseenter", function () { if (!sgStack.matches && Date.now() - sgScrollAt > 160) sgPick(i); });
-      /* si entró durante el scroll, el primer movimiento del mouse ya lo abre */
-      p.addEventListener("mousemove", function () { if (i !== sgCur && !sgStack.matches && Date.now() - sgScrollAt > 160) sgPick(i); });
+      /* si la persona mueve el mouse, se abre en el acto, aunque la página todavía esté frenando. Antes esperaba a que se detuviera del todo (más de medio segundo)
+         y parecía trabado: se notaba en el rosado, que es el primero que se toca. Los movimientos que inventa el navegador al bajar no tienen distancia */
+      p.addEventListener("mousemove", function (e) { if (i !== sgCur && !sgStack.matches && Date.now() - (e.movementX || e.movementY ? sgWheelAt : sgScrollAt) > 160) sgPick(i); });
       p.addEventListener("focus", function () { sgPick(i); });
       p.addEventListener("click", function () { sgPick(i); });
       p.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sgPick(i); } });
@@ -806,18 +809,21 @@
     var sgCv = document.createElement("canvas").getContext("2d");
     function sgFit() {
       var vts = $$(".sg-vt", sgRow);
-      if (sgStack.matches) { vts.forEach(function (v) { v.style.fontSize = ""; }); sgRow.style.removeProperty("--rh"); return; }
-      sgRow.style.setProperty("--rh", sgRow.clientHeight + "px");   /* el alto real de la fila: de él dependen el símbolo, el título y el texto de cada tarjeta */
-      var rowR = sgRow.getBoundingClientRect(), gap = parseFloat(getComputedStyle(sgRow).columnGap) || 10, k = escala();
-      var collW = (rowR.width - gap * (sgs.length - 1)) / (sgs.length - 1 + 4.4), cap = collW * 0.5, wm = $(".sg-wm", sgRow), tk = $(".sg-tick", sgRow), wmW = wm ? wm.getBoundingClientRect().width : 76 * k;
+      if (sgStack.matches) { vts.forEach(function (v) { v.style.fontSize = v.style.lineHeight = ""; }); sgRow.style.removeProperty("--rh"); sgRow.style.columnGap = ""; return; }
+      sgRow.style.columnGap = "";
+      /* primero se lee todo y después se escribe todo junto: cada ida y vuelta obliga al navegador a acomodar la fila de nuevo, y esto corre en la carga */
+      var alto = sgRow.clientHeight, ancho = sgRow.getBoundingClientRect().width, gap = parseFloat(getComputedStyle(sgRow).columnGap) || 10, k = escala();
+      sgRow.style.setProperty("--rh", alto + "px");   /* el alto real de la fila: de él dependen el símbolo, el título y el texto de cada tarjeta */
+      sgMide(ancho, gap);
+      var rowR = sgRow.getBoundingClientRect(), collW = (ancho - gap * (sgs.length - 1)) / (sgs.length - 1 + 4.4), cap = collW * 0.5, wm = $(".sg-wm", sgRow), tk = $(".sg-tick", sgRow), wmW = wm ? wm.getBoundingClientRect().width : 76 * k;
       var cs = getComputedStyle(vts[0]);
       sgCv.font = "500 100px " + cs.fontFamily;
       var largo = Math.max.apply(null, vts.map(function (v) { return sgCv.measureText(v.textContent).width; })) || 1;
       var size = Math.min(cap, 100 * (rowR.height - wmW - 128 * k) / largo * 0.97);
       /* pantallas bajas: se usa todo el lugar que queda debajo del símbolo y su filete, así el título nunca los pisa */
       if (size < 17 * k && wm && tk) size = Math.min(17 * k, 100 * (rowR.bottom - parseFloat(cs.bottom) - 14 * k - (tk.offsetHeight ? tk : wm).getBoundingClientRect().bottom) / largo * 0.98);
-      size = Math.max(12, size).toFixed(1) + "px";
-      vts.forEach(function (v) { v.style.fontSize = size; });
+      size = Math.max(12, size).toFixed(1);
+      vts.forEach(function (v) { v.style.fontSize = size + "px"; v.style.lineHeight = 2 * Math.round(size / 2) + "px"; });   /* renglón entero y par, por lo mismo que las columnas */
     }
     sgFit();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(sgFit);

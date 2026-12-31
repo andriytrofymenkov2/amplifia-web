@@ -1023,10 +1023,10 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .ampli-btn { position: relative; }
 .ampli-dot { position: absolute; top: 6%; right: 2%; width: 9px; height: 9px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 2px #0a0a0a, 0 0 8px rgba(215,242,74,0.55); pointer-events: none; }
 .ampli-pulse { position: absolute; left: 50%; top: 50%; width: 130%; aspect-ratio: 1; margin: 0; translate: -50% -50%; border-radius: 50%; border: 1px solid rgba(215,242,74,0.5); opacity: 0; pointer-events: none; }
-.ampli-hint { position: absolute; top: 50%; translate: 0 -50%; white-space: nowrap; padding: 6px 12px; font-size: 12px; letter-spacing: 0.02em; color: rgba(242,239,233,0.9); background: rgba(13,13,13,0.86); border: 1px solid rgba(215,242,74,0.28); border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 0.8s ease; }
+.ampli-hint { position: absolute; top: 50%; translate: 0 -50%; white-space: nowrap; padding: 6px 12px; font-size: 12px; letter-spacing: 0.02em; color: rgba(242,239,233,0.9); background: rgba(13,13,13,0.86); border: 1px solid rgba(215,242,74,0.28); border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
 .ampli.on-right .ampli-hint { right: 100%; margin-right: 8px; }
 .ampli:not(.on-right) .ampli-hint { left: 100%; margin-left: 8px; }
-.ampli.hint-on:not(.is-open):not(.speaking) .ampli-hint { opacity: 1; }
+.ampli.hint-on:not(.is-open):not(.speaking) .ampli-hint { opacity: 1; transition-duration: 0.8s; }
 .ampli.seen .ampli-pulse, .ampli.seen .ampli-hint { display: none; }
 @media (prefers-reduced-motion: reduce) { .ampli-pulse { animation: none; } }
 @media (max-width: 860px), (hover: none) and (any-hover: none) { .ampli.hint-on:not(.is-open) .ampli-hint { opacity: 1; } }
@@ -1304,16 +1304,28 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .sg-row .sg:nth-child(n) { transition: flex-grow 0.22s ease-out, border-color 0.2s ease; }
 .sg-row .sg::after { transition: opacity 0.2s ease; }
 
-/* Cuándo necesitas Amplifia: sin ningún movimiento; el panel cambia al instante */
+/* ¿Cuándo necesitas…?: los símbolos quedan quietos. En compu la tarjeta se abre suave: las cinco columnas se mueven con una sola animación (así los bordes
+   nunca se corren debajo del mouse) y lo de adentro se funde */
 .sg-row .sg:nth-child(n), .sg-row .sg::after, .sg-row .sg *, .sg-halo { transition: none !important; animation: none !important; }
-
-/* Panel abierto: borde verde más vivo con resplandor fijo y un destello único de medio segundo (solo opacidad; sin animaciones continuas) */
-.sg-row .sg.is-open:nth-child(n) { border-color: rgba(215,242,74,0.9); box-shadow: 0 0 0 1px rgba(215,242,74,0.28), 0 0 26px rgba(215,242,74,0.26), inset 0 0 34px rgba(215,242,74,0.06); }
-@keyframes sgFlash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
 @media (min-width: 861px) {
-  .sg.is-open::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 70px rgba(215,242,74,0.3), inset 0 0 14px rgba(215,242,74,0.45); animation: sgFlash 0.6s ease-out 1 both !important; z-index: 1; }
+  .sg-row { display: grid; grid-template-columns: var(--cols, 4.4fr 1fr 1fr 1fr 1fr); grid-template-rows: minmax(0, 1fr); transition: grid-template-columns 0.7s cubic-bezier(0.4, 0, 0.2, 1); will-change: transform; }   /* una sola capa para toda la fila: las letras se ven igual quietas y en movimiento */
+  /* el resplandor de la cerrada mide lo mismo que el de la abierta, pero transparente: al abrirse solo cambia de color. Si creciera, la placa tendría que
+     calcular un desenfoque distinto en cada cuadro */
+  .sg-row .sg:nth-child(n) { box-shadow: 0 0 0 1px transparent, 0 0 30px transparent, inset 0 0 36px transparent; transition: border-color 0.5s ease, box-shadow 0.5s ease !important; }
+  .sg-row .sg::after { transition: opacity 0.5s ease !important; }
+  .sg-cer { position: absolute; top: 0; bottom: 0; left: calc(50% - 50px); width: 100px; will-change: transform; }   /* siempre en su lámina: si toda la fila se dibuja junta, la primera vez la placa se frena un tercio de segundo */
+  .sg-row .sg .sg-cer { transition: opacity 0.35s ease 0.35s !important; }
+  .sg-row .sg.is-open .sg-cer { opacity: 0; transition: opacity 0.2s ease !important; }
+  .sg-row .sg.is-open .sg-cer > * { opacity: 1; }
+  .sg-row.se-abre :is(.sg, .sg-open) { will-change: transform; }   /* solo mientras se abre: lo de adentro no se vuelve a dibujar, nada más se mueve */
+  .sg-row .sg .sg-open { transition: opacity 0.34s ease-in-out, visibility 0s linear 0.34s !important; }
+  .sg-row .sg.is-open .sg-open { transition: opacity 0.5s ease 0.14s, visibility 0s !important; }
 }
-@media (prefers-reduced-motion: reduce) { .sg.is-open::before { animation: none !important; opacity: 0; } }
+@media (min-width: 861px) and (prefers-reduced-motion: reduce) { .sg-row { transition: none; } }
+@media (max-width: 860px) { .sg-cer { display: contents; } }
+
+/* Panel abierto: borde verde más vivo con resplandor fijo */
+.sg-row .sg.is-open:nth-child(n) { border-color: rgba(215,242,74,0.9); box-shadow: 0 0 0 1px rgba(215,242,74,0.28), 0 0 26px rgba(215,242,74,0.26), inset 0 0 34px rgba(215,242,74,0.06); }
 
 /* Qué hacemos: resumen arriba y tres contenedores verticales chicos, centrados, sin fotos */
 .caps-in { align-items: center; text-align: center; justify-content: center; }
@@ -1752,8 +1764,6 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
 .ampli-capas .l-b1 { transform-origin: 26.111% 60%; } .ampli-capas .l-b2 { transform-origin: 43.333% 68.421%; }
 .ampli-capas .l-b3 { transform-origin: 59.444% 73.158%; } .ampli-capas .l-b4 { transform-origin: 77.778% 91.053%; }
 .sg-row .sg::after { will-change: auto; }
-.sg.is-open::before { opacity: 0; }
-@media (min-width: 861px) { .sg.is-open::before { animation: sgFlash 0.6s ease-out 1 backwards !important; } }
 
 /* Metodología 4D: "Procesos" y "Personas" se nombran una sola vez, como franjas que cruzan las cuatro etapas.
    Las columnas comparten filas (subgrid) para que los textos de cada franja queden alineados. En celular, como antes. */
@@ -1864,7 +1874,6 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
 .sg-row .sg:nth-child(n) { border-color: color-mix(in srgb, var(--c) 42%, transparent); }
 .sg-row .sg:not(.is-open):hover { border-color: color-mix(in srgb, var(--c) 80%, transparent); }
 .sg-row .sg.is-open:nth-child(n) { border-color: var(--c); box-shadow: 0 0 0 1px color-mix(in srgb, var(--c) 35%, transparent), 0 0 30px color-mix(in srgb, var(--c) 34%, transparent), inset 0 0 36px color-mix(in srgb, var(--c) 9%, transparent); }
-.sg-row .sg.is-open::before { box-shadow: inset 0 0 70px color-mix(in srgb, var(--c) 30%, transparent), inset 0 0 14px color-mix(in srgb, var(--c) 45%, transparent); }
 .sg-row .sg:focus-visible { border-color: var(--c); }
 /* símbolo grande del contenedor abierto: destello blanco bien visible, como en los cerrados */
 .sg-row .sg-inner .sg-ic { filter: drop-shadow(0 0 3px rgba(255,255,255,0.85)) drop-shadow(0 0 10px rgba(255,255,255,0.45)) drop-shadow(0 0 26px rgba(255,255,255,0.18)); }
@@ -2468,7 +2477,6 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
 .sva:not(.is-feat):hover{border-color:rgba(239,236,229,0.18);box-shadow:none}.sva:not(.is-feat)::after{content:"";position:absolute;inset:-1px;border-radius:inherit;border:1px solid rgba(215,242,74,0.6);box-shadow:0 0 30px rgba(215,242,74,0.12);opacity:0;transition:opacity .3s ease;pointer-events:none;will-change:opacity}.sva:not(.is-feat):hover::after{opacity:1}
 
 
-@media (min-width:861px){#problema .sg-halo,#problema .sg-ic{will-change:transform}}
 .hero-tag { font-style: normal; }
 /* pantallas muy bajas (celular acostado, notebook con zoom de 150 %): "Scroll" quedaba encima de la frase y el nombre pegado al menú */
 @media (max-height: 540px) { .hero-scroll { display: none; } .hero-copy { padding-top: 56px; } }
