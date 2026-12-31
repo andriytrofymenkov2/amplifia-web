@@ -638,15 +638,13 @@
     } else {
     /* estado inicial: el rótulo, los nodos y la línea esperan; aparecen en secuencia al llegar a la pantalla */
     if (!reduce) {
-      gsap.set(mfLabel, { opacity: 0, y: 12 }); mfLabel.style.setProperty("--lw", 0);
+      gsap.set(mfLabel, { opacity: 0, y: 12 });
       gsap.set(mfNodes, { opacity: 0, y: 30, scale: 0.86 }); mfNet.style.setProperty("--bo", 0);
     }
     onceIn("#manifiesto", function () {
       var tot = 0.035 * mw.length + 0.45, t0 = reduce ? 0 : 0.12, tn = t0 + tot * 0.4, tc = tn + 0.55;
       if (!reduce) {
-        var lw = { v: 0 };
         gsap.to(mfLabel, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" });
-        gsap.to(lw, { v: 1, duration: 0.7, ease: "power3.inOut", onUpdate: function () { mfLabel.style.setProperty("--lw", lw.v.toFixed(3)); } });
         var bo = { v: 0 };
         gsap.to(mfNodes, { opacity: 1, y: 0, scale: 1, duration: 0.6, stagger: 0.1, ease: "power3.out", delay: tn });
         gsap.to(bo, { v: 1, duration: 0.7, ease: "power2.out", delay: tn + 0.1, onUpdate: function () { mfNet.style.setProperty("--bo", bo.v.toFixed(3)); } });

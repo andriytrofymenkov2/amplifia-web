@@ -871,7 +871,7 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 
 /* Etiquetas de sección (El problema, Qué hacemos, Juntas…): más grandes, mismo gris */
 .tiny { font-size: clamp(13px, 1.1vw, 17px); letter-spacing: 0.18em; opacity: 0.78; }
-.caps-in > .tiny, .prob-head .tiny, .fr-head .tiny, .rm-head .tiny, .caps-close .tiny, .us-head .tiny, .pj-head .tiny, .mq-label, .faq-side .tiny, .ct-left .tiny { font-size: clamp(15px, 1.35vw, 21px); }
+.prob-head .tiny, .fr-head .tiny, .rm-head .tiny, .caps-close .tiny, .us-head .tiny, .pj-head .tiny, .mq-label, .faq-side .tiny, .ct-left .tiny { font-size: clamp(15px, 1.35vw, 21px); }
 .fq-n, .who-tag, .wd-tag, .rm-col b { font-size: revert-layer; }
 .fq-n { font-size: 11px; } .who-tag { font-size: 12px; }
 
@@ -1251,7 +1251,6 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 /* Manifiesto: rótulo, frase y tres puntos (procesos, personas, tecnología) que se unen con una línea */
 .mf-wrap { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: clamp(22px, 4.4vh, 46px); }
 .mf-label { display: flex; align-items: center; gap: 14px; }
-.mf-label::before { content: ""; width: 34px; height: 1px; background: var(--lime); }
 .manif-text { font-size: clamp(30px, 4.4vw, 92px); }
 .manif-text em { transition: text-shadow 1.2s ease; }
 .manif-text.is-linked em { text-shadow: 0 0 34px rgba(215,242,74,0.5), 0 0 10px rgba(215,242,74,0.25); }
@@ -1271,7 +1270,6 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .manif-in { justify-content: center; text-align: center; }
 .manif-text { margin: 0 auto; text-align: center; max-width: 19em; }
 .mf-wrap { align-items: center; text-align: center; }
-.mf-label::after { content: ""; width: 34px; height: 1px; background: var(--lime); }
 .mf-net { width: min(100%, 780px); display: grid; grid-template-columns: repeat(3, 1fr); padding-top: 0; margin-top: clamp(4px, 1.2vh, 14px); }
 .mf-net::before, .mf-net::after { left: 16.667%; right: 16.667%; top: 26px; }
 .mf-n, .mf-n:nth-child(2), .mf-n:nth-child(3) { align-items: center; gap: 16px; font-size: clamp(11px, 0.95vw, 14px); }
@@ -1291,9 +1289,7 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .mf-n b { display: block; line-height: 1.5; min-height: 1.5em; }
 @media (max-width: 860px) { .mf-n, .mf-n:nth-child(2), .mf-n:nth-child(3) { gap: 12px; font-size: 10px; } }
 
-/* Manifiesto: los filetes del rótulo crecen desde el centro y la línea punteada aparece con los nodos */
-.mf-label::before { transform: scaleX(var(--lw, 1)); transform-origin: right; }
-.mf-label::after { transform: scaleX(var(--lw, 1)); transform-origin: left; }
+/* Manifiesto: la línea punteada aparece con los nodos */
 .mf-net::before { opacity: var(--bo, 1); }
 /* títulos grandes: cada palabra sube y aparece al llegar (la clase la pone v2.js); lo mueve la placa de video */
 .is-split.por-entrar .w { opacity: 0; transform: translateY(40%); }
@@ -1325,7 +1321,11 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 
 /* Qué hacemos: resumen arriba y tres contenedores verticales chicos, centrados, sin fotos */
 .caps-in { align-items: center; text-align: center; justify-content: center; }
-.caps-intro { max-width: 34em; font-family: var(--serif); font-size: clamp(22px, 2.3vw, 40px); line-height: 1.22; color: rgba(239,236,229,0.92); margin: 0 auto; }
+/* título y texto con las mismas medidas que "¿Dónde está parada tu empresa?" */
+.caps-t { font-size: clamp(42px, 5vw, 92px); line-height: 1; }
+@media (max-width: 860px) { .caps-t { font-size: clamp(38px, 11.4vw, 60px); } }
+@media (min-width: 861px) and (max-height: 760px) { #que-hacemos #capsCols.qs { margin-top: 0; } }   /* notebook chica: que el título no empuje la lista hacia abajo */
+.caps-intro { max-width: 44em; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.5; color: rgba(239,236,229,0.84); text-wrap: balance; margin: 0 auto; }
 .cols { flex: none; width: min(100%, 1080px); min-height: 0; height: min(52vh, 470px); grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.4vw, 22px); background: none; border: 0; border-radius: 0; overflow: visible; margin-top: clamp(8px, 2vh, 24px); }
 .cols .col, .cols .col + .col { position: relative; align-items: center; justify-content: center; text-align: center; gap: 18px; min-height: 0; padding: clamp(22px, 2.4vw, 38px); border: 1px solid rgba(215,242,74,0.34); border-radius: 20px; background: radial-gradient(90% 46% at 50% 108%, rgba(215,242,74,0.16), transparent 72%), #0b0b0b; }
 .cols .col .cap-title { color: var(--lime); font-size: clamp(34px, 3.6vw, 60px); }
@@ -1395,7 +1395,7 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .qs-panel::after, .qs-halo, .qs-rule { display: none !important; }
 .qs-panel::before { content: ""; position: absolute; left: 50%; top: 0; width: min(100%, 360px); aspect-ratio: 1; translate: -50% 0; border-radius: 50%; border: 1px solid rgba(215,242,74,0.5); box-shadow: 0 0 0 clamp(18px, 2.2vw, 30px) rgba(215,242,74,0.05), 0 0 0 clamp(19px, 2.2vw, 31px) rgba(215,242,74,0.22), inset 0 0 60px rgba(215,242,74,0.1); background: radial-gradient(circle, rgba(215,242,74,0.14), transparent 68%); pointer-events: none; }
 .qs-ic { margin-top: clamp(64px, 8.6vw, 118px); width: clamp(120px, 12vw, 180px); }
-.qs-panel p { margin-top: clamp(64px, 9vh, 96px); padding-left: 18px; text-align: left; max-width: 34ch; border-left: 2px solid var(--lime); }
+.qs-panel p { margin-top: clamp(64px, 9vh, 96px); max-width: 34ch; text-wrap: balance; }
 .qs-stage { min-height: clamp(400px, 56vh, 520px); }
 .qs-panel::before { width: 300px; box-shadow: inset 0 0 60px rgba(215,242,74,0.1); outline: 1px solid rgba(215,242,74,0.22); outline-offset: 22px; top: 22px; }
 .qs-ic { width: 140px; margin-top: 102px; }
@@ -1406,9 +1406,6 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .qs-panel p { margin-top: 92px; }
 .qs-stage { min-height: 470px; }
 
-/* Rótulo de "Qué hacemos": más grande y en blanco, como el de "¿Cuándo necesitas Amplifia?" */
-.caps-in > .tiny { font-size: clamp(18px, 1.7vw, 27px); letter-spacing: 0.24em; color: #fff; opacity: 1; font-weight: 500; }
-.caps-in > .tiny::before, .caps-in > .tiny::after { content: ""; display: inline-block; width: clamp(24px, 3vw, 44px); height: 1px; background: var(--lime); vertical-align: middle; margin: 0 clamp(12px, 1.4vw, 20px) 0.2em; }
 
 /* Programas: Líderes Aumentados como oferta destacada y la plataforma como "en construcción" (sin animaciones continuas) */
 .pj-head .tiny { color: #fff; }
@@ -1428,14 +1425,12 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .pg-facts li:last-child { border-bottom: 1px solid rgba(215,242,74,0.28); }
 .pg-facts b { font-size: 11px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: var(--lime); }
 .pg-facts span { font-size: clamp(15px, 1.25vw, 19px); line-height: 1.4; color: rgba(239,236,229,0.92); }
-.pg-soon { display: flex; align-items: center; justify-content: space-between; gap: 26px; margin: 0 var(--pad) clamp(40px, 8vh, 90px); padding: clamp(22px, 3.4vh, 34px) clamp(22px, 2.6vw, 40px); border: 1px dashed rgba(215,242,74,0.45); border-radius: 20px; background: rgba(215,242,74,0.03); }
-.pg-soon-copy { display: grid; gap: 10px; max-width: 46em; }
-.pg-soon-title { font-size: clamp(28px, 2.8vw, 46px); }
-.pg-soon p { color: rgba(239,236,229,0.78); line-height: 1.5; }
-.pg-badge { display: inline-flex; align-items: center; gap: 10px; width: fit-content; padding: 7px 14px; border: 1px solid rgba(215,242,74,0.6); border-radius: 999px; font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--lime); }
-.pg-badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px rgba(215,242,74,0.7); }
-.pg-soon-btn { flex: none; display: inline-flex; align-items: center; gap: 12px; padding: 14px 24px; border: 1px solid rgba(239,236,229,0.4); border-radius: 999px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
-.pg-soon-btn:hover { background: var(--lime); border-color: var(--lime); color: #0a0a0a; }
+/* Campus: misma grilla que el programa de arriba, sin recuadro ni cápsula; "Próximamente" va en el título */
+.pg-soon { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr); gap: clamp(28px, 5vw, 90px); align-items: center; padding: clamp(40px, 8vh, 84px) var(--pad); border-top: 1px solid rgba(239,236,229,0.18); }
+.pg-soon-title { font-size: clamp(40px, 4.4vw, 84px); line-height: 1.04; }
+.pg-soon-title em { display: block; }
+.pg-soon-copy { display: grid; justify-items: start; gap: clamp(20px, 3.2vh, 30px); }
+.pg-soon p { font-size: clamp(16px, 1.25vw, 20px); line-height: 1.5; color: rgba(239,236,229,0.84); }
 .pg-modal { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 20px; background: rgba(4,4,4,0.82); }
 .pg-modal[hidden] { display: none; }
 .pg-modal-card { position: relative; width: min(520px, 100%); display: grid; gap: 16px; justify-items: start; padding: clamp(26px, 4vw, 44px); border: 1px solid rgba(215,242,74,0.55); border-radius: 22px; background: #0c0c0c; box-shadow: 0 30px 80px rgba(0,0,0,0.7); }
@@ -1446,7 +1441,8 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .pg-bar i { display: block; width: 60%; height: 100%; background: var(--lime); border-radius: 4px; }
 @media (max-width: 860px) {
   .pg-main { grid-template-columns: 1fr; }
-  .pg-soon { flex-direction: column; align-items: flex-start; }
+  .pg-soon { grid-template-columns: 1fr; gap: 20px; }
+  .pg-soon-title { font-size: clamp(31px, 9.6vw, 56px); }
   .pg-cta .btn { text-align: center; }
 }
 
@@ -1475,7 +1471,7 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .hz-swipe .card-icon { flex: none; height: clamp(96px, 26vw, 130px); width: 100%; margin: 6px 0 4px; }
 .hz-swipe .card-body h3 { min-height: 2.2em; display: flex; align-items: center; justify-content: center; }
 /* Celular: el rótulo de las señales va solo; "Cinco señales" se oculta para que no se apriete */
-@media (max-width: 860px) { .prob-head .tiny:last-child { display: none; } }
+@media (max-width: 860px) { .prob-head .tiny:last-child { display: none; } .prob-head .tiny { text-wrap: balance; } }
 
 /* Qué hacemos: franja con resultados que lleva a la página de casos */
 .qh-cases { width: min(100%, 1180px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 30px; margin-top: clamp(22px, 4vh, 44px); padding: clamp(16px, 2.4vh, 22px) clamp(20px, 2.4vw, 34px); border: 1px solid rgba(215,242,74,0.45); border-radius: 999px; background: rgba(215,242,74,0.04); text-align: left; transition: background 0.25s ease, border-color 0.25s ease; }
@@ -1702,11 +1698,10 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
   .wy p { grid-column: 2; }
 }
 
-/* Rótulos de sección unificados: mismo tamaño, blanco y con un filete verde delante (el hero y el manifiesto mantienen su estilo) */
-section:not(#hero):not(#manifiesto) :is(.prob-head .tiny:first-child, .caps-in > .tiny, .ks-head .tiny, .rm-head .tiny, .pj-head .tiny, .faq-side .tiny, .ct-left .tiny) {
+/* Rótulos de sección unificados: mismo tamaño y en blanco, sin rayas (el hero y el manifiesto mantienen su estilo) */
+section:not(#hero):not(#manifiesto) :is(.prob-head .tiny:first-child, .ks-head .tiny, .rm-head .tiny, .pj-head .tiny, .faq-side .tiny, .ct-left .tiny) {
   font-size: clamp(15px, 1.35vw, 19px) !important; color: #fff !important; opacity: 1 !important; letter-spacing: 0.22em; }
 section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.prob-head .tiny:first-child, .ks-head .tiny, .rm-head .tiny, .pj-head .tiny, .faq-side .tiny, .ct-left .tiny) { display: inline-flex; align-items: center; gap: 14px; }
-section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.prob-head .tiny:first-child, .ks-head .tiny, .rm-head .tiny, .pj-head .tiny, .faq-side .tiny, .ct-left .tiny)::before { content: ""; width: 30px; height: 1px; background: var(--lime); flex: none; }
 /* Celular: en ¿Cuándo necesitas Amplifia? los títulos de cada señal van en verde lima, como en la versión de computadora */
 @media (max-width: 860px) {
   .sg-row .sg .sg-vt, .sg-row .sg.is-open .sg-vt { color: var(--lime) !important; font-family: var(--serif); font-size: 22px; letter-spacing: -0.01em; font-weight: 400; }
@@ -1802,8 +1797,6 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.prob-head .tiny:first
   .rm-cols, .rm-col { row-gap: 0; }
   .rm-band { border-top: 0; padding: 26px 0 14px; gap: 18px; }
   .rb2 { margin-top: 6px; }
-  .rm-band::before, .rm-band::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(215,242,74,0.35)); }
-  .rm-band::after { background: linear-gradient(270deg, transparent, rgba(215,242,74,0.35)); }
   .rm-col > p { margin: 0; height: 100%; box-sizing: border-box; padding: 18px 20px 20px; background: rgba(255,255,255,0.028); border: 1px solid rgba(239,236,229,0.09); border-radius: 14px; }
 }
 
@@ -2176,9 +2169,7 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.prob-head .tiny:first
 /* ===== Manifiesto en celular: entrada por transiciones CSS (la clase mf-pre / mf-go la pone el JS solo en celular) ===== */
 .mf-go .manif-text .w { opacity: 1; transition: opacity 0.45s cubic-bezier(0.215, 0.61, 0.355, 1) calc(var(--t0) + var(--i) * 35ms); }
 .mf-pre .mf-label { opacity: 0; transform: translateY(12px); }
-.mf-pre .mf-label::before, .mf-pre .mf-label::after { transform: scaleX(0); }
 .mf-go .mf-label { opacity: 1; transform: none; transition: opacity 0.55s cubic-bezier(0.215, 0.61, 0.355, 1), transform 0.55s cubic-bezier(0.215, 0.61, 0.355, 1); }
-.mf-go .mf-label::before, .mf-go .mf-label::after { transform: scaleX(1); transition: transform 0.7s cubic-bezier(0.645, 0.045, 0.355, 1); }
 .mf-pre .mf-n { opacity: 0; transform: translateY(30px) scale(0.86); }
 .mf-go .mf-n { opacity: 1; transform: none; transition: opacity 0.6s cubic-bezier(0.215, 0.61, 0.355, 1), transform 0.6s cubic-bezier(0.215, 0.61, 0.355, 1), color 0.6s ease; transition-delay: var(--tn), var(--tn), 0s; }
 .mf-go .mf-n:nth-child(2) { transition-delay: calc(var(--tn) + 0.1s), calc(var(--tn) + 0.1s), 0s; }
@@ -2510,7 +2501,7 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.prob-head .tiny:first
   .hz:not(.hz-swipe) .card li { padding-top: clamp(4px, 1.1vh, 9px); padding-bottom: clamp(4px, 1.1vh, 9px); font-size: 12.5px; line-height: 1.35; }
   .hz:not(.hz-swipe) .card-icon { flex: 1 1 0; min-height: clamp(44px, 11vh, 90px); }
 }
-@media (max-width: 345px) { section#metodologia .rm-head .tiny.tiny, section .rm-head .tiny.tiny.tiny { font-size: 11px !important; letter-spacing: .05em !important; } section .rm-head .tiny.tiny.tiny::before { display: none !important; } }
+@media (max-width: 345px) { section#metodologia .rm-head .tiny.tiny, section .rm-head .tiny.tiny.tiny { font-size: 11px !important; letter-spacing: .05em !important; } }
 /* en monitores anchos el brillo de Programas se apaga antes del borde: si no, se ve un corte al costado del recuadro del Campus */
 @media (min-width: 1921px) { .pg-glow { background: radial-gradient(46% 40% at 82% 60%, rgba(215,242,74,0.12), transparent 100%); } }
 @media (max-width: 350px) { .menu-btn span { display: none !important; } }
