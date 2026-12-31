@@ -17,6 +17,10 @@
 # Imágenes, logos, videos e íconos (a veces se reemplazan con el mismo nombre: por eso es más corto)
 /Imagenes*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+# La portada (imagen y video) se pide con ?v=: al cambiarla hay que subir ese número en index.html. El signo ! quita la regla de arriba
+/:carpeta/portada-*
+  ! Cache-Control
+  Cache-Control: public, max-age=2592000
 /v2/icons/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /v2/og/*

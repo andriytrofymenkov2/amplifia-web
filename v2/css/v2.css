@@ -1860,9 +1860,9 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-he
 .cf-wa b { font-weight: inherit; margin-left: 1px; }
 
 /* Botón "Conectá +" del formulario: verde de WhatsApp (el mismo del botón flotante), logo y texto en blanco */
-.btn.cf-wa { background: #25d366; border-color: #25d366; color: #fff; }
-.btn.cf-wa:hover { background: #1fbe5b; border-color: #1fbe5b; color: #fff; }
-.btn.cf-wa svg { fill: #fff; }
+.btn.cf-wa { background: #25d366; border-color: #25d366; color: #0a0a0a; }   /* letra oscura, como los botones lima: en blanco no se leía bien */
+.btn.cf-wa:hover { background: #1fbe5b; border-color: #1fbe5b; color: #0a0a0a; }
+.btn.cf-wa svg { fill: currentColor; }
 
 /* ¿Cuándo necesitas Amplifia?: una paleta propia solo para el recuadro de cada señal (rompe el blanco/negro/lima).
    Cerrado: el borde en su color, tenue. Abierto: el borde se enciende con un resplandor del mismo color (fijo). */
