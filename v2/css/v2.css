@@ -442,7 +442,6 @@ html[data-hdr="light"] .rail { color: var(--ink); }
 /* ---------- El problema: cinco filas, todo a la vista ---------- */
 .prob { position: relative; z-index: 4; background: var(--ink); overflow: hidden; }
 .prob-in { position: relative; min-height: 100vh; padding: clamp(96px, 13vh, 130px) var(--pad) clamp(30px, 6vh, 70px); display: flex; flex-direction: column; gap: clamp(16px, 3vh, 34px); }
-.prob-head { display: flex; justify-content: space-between; }
 .pr-list { flex: 1; display: flex; flex-direction: column; justify-content: center; }
 .pr-row { position: relative; display: grid; grid-template-columns: clamp(44px, 5vw, 90px) minmax(0, 1.7fr) minmax(0, 1fr); gap: clamp(14px, 2.4vw, 44px); align-items: center; padding: clamp(18px, 3.4vh, 36px) 0; transition: opacity 0.5s var(--ease); }
 .pr-line { position: absolute; left: 0; right: 0; top: 0; height: 1px; background: rgba(239,236,229,0.2); transform-origin: left; }
@@ -872,7 +871,7 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 
 /* Etiquetas de sección (El problema, Qué hacemos, Juntas…): más grandes, mismo gris */
 .tiny { font-size: clamp(13px, 1.1vw, 17px); letter-spacing: 0.18em; opacity: 0.78; }
-.prob-head .tiny, .fr-head .tiny, .rm-head .tiny, .caps-close .tiny, .us-head .tiny, .pj-head .tiny, .mq-label, .faq-side .tiny, .ct-left .tiny { font-size: clamp(15px, 1.35vw, 21px); }
+.fr-head .tiny, .rm-head .tiny, .caps-close .tiny, .us-head .tiny, .pj-head .tiny, .mq-label, .faq-side .tiny, .ct-left .tiny { font-size: clamp(15px, 1.35vw, 21px); }
 .fq-n, .who-tag, .wd-tag, .rm-col b { font-size: revert-layer; }
 .fq-n { font-size: 11px; } .who-tag { font-size: 12px; }
 
@@ -1068,7 +1067,6 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .a5 { background: radial-gradient(ellipse 36% 30% at 30% 62%, rgba(215,242,74,0.14), transparent 100%); }
 
 /* ===== El problema: cinco paneles verticales; uno se abre solo y crece en horizontal ===== */
-.sg-hint { font-size: clamp(14px, 1.1vw, 17px); opacity: 0.62; margin-top: calc(clamp(16px, 3vh, 34px) * -0.4); }
 .sg-row { --open-w: min(440px, 36vw); flex: 1; display: flex; gap: clamp(8px, 0.9vw, 14px); height: min(58vh, 540px); max-height: 60vh; align-self: stretch; }
 .sg { position: relative; flex: 1 1 0; min-width: 0; box-sizing: border-box; border-radius: 20px; border: 3px solid rgba(255,255,255,0.09); background-color: #070707; background-image: linear-gradient(180deg, #131313 0%, #070707 62%); box-shadow: 0 22px 46px rgba(0,0,0,0.5), 0 2px 0 rgba(255,255,255,0.05) inset; overflow: hidden; cursor: pointer; outline: none; transition: flex-grow 0.85s var(--ease), border-color 0.6s ease; }
 .sg.is-open { flex-grow: 4.4; border-color: rgba(215,242,74,0.5); cursor: default; }
@@ -1088,7 +1086,6 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .sg-inner h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 3vw, 48px); line-height: 1.06; letter-spacing: -0.015em; color: var(--lime); padding-bottom: 0.06em; }
 .sg-inner p { margin-top: 1.6vh; font-size: clamp(14px, 1.15vw, 18px); line-height: 1.5; color: rgba(239,236,229,0.86); max-width: 30ch; }
 @media (max-width: 860px) {
-  .sg-hint { margin-top: 0; }
   .sg-row { flex-direction: column; height: auto; max-height: none; gap: 10px; flex: none; }
   .sg { flex: none; }
   .sg.is-open { flex-grow: 0; }
@@ -1470,8 +1467,6 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 .hz-swipe .card-body { position: relative; inset: auto; height: 100%; justify-content: flex-start; padding: 26px 22px 24px; }
 .hz-swipe .card-icon { flex: none; height: clamp(96px, 26vw, 130px); width: 100%; margin: 6px 0 4px; }
 .hz-swipe .card-body h3 { min-height: 2.2em; display: flex; align-items: center; justify-content: center; }
-/* Celular: el rótulo de las señales va solo; "Cinco señales" se oculta para que no se apriete */
-@media (max-width: 860px) { .prob-head .tiny:last-child { display: none; } .prob-head .tiny { text-wrap: balance; } }
 
 /* Qué hacemos: franja con resultados que lleva a la página de casos */
 .qh-cases { width: min(100%, 1180px); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 30px; margin-top: clamp(22px, 4vh, 44px); padding: clamp(16px, 2.4vh, 22px) clamp(20px, 2.4vw, 34px); border: 1px solid rgba(215,242,74,0.45); border-radius: 999px; background: rgba(215,242,74,0.04); text-align: left; transition: background 0.25s ease, border-color 0.25s ease; }
@@ -1699,9 +1694,9 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 }
 
 /* Rótulos de sección unificados: mismo tamaño y en blanco, sin rayas (el hero y el manifiesto mantienen su estilo) */
-section:not(#hero):not(#manifiesto) :is(.prob-head .tiny:first-child, .ks-head .tiny, .rm-head .tiny, .pj-head .tiny, .faq-side .tiny, .ct-left .tiny) {
+section:not(#hero):not(#manifiesto) :is(.ks-head .tiny, .rm-head .tiny, .pj-head .tiny, .faq-side .tiny, .ct-left .tiny) {
   font-size: clamp(15px, 1.35vw, 19px) !important; color: #fff !important; opacity: 1 !important; letter-spacing: 0.22em; }
-section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.prob-head .tiny:first-child, .ks-head .tiny, .rm-head .tiny, .pj-head .tiny, .faq-side .tiny, .ct-left .tiny) { display: inline-flex; align-items: center; gap: 14px; }
+section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.ks-head .tiny, .rm-head .tiny, .pj-head .tiny, .faq-side .tiny, .ct-left .tiny) { display: inline-flex; align-items: center; gap: 14px; }
 /* Celular: en ¿Cuándo necesitas Amplifia? los títulos de cada señal van en verde lima, como en la versión de computadora */
 @media (max-width: 860px) {
   .sg-row .sg .sg-vt, .sg-row .sg.is-open .sg-vt { color: var(--lime) !important; font-family: var(--serif); font-size: 22px; letter-spacing: -0.01em; font-weight: 400; }
@@ -2538,4 +2533,15 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.prob-head .tiny:first
 @media (max-width: 860px) and (max-height: 690px) {
   #que-hacemos .caps-in { padding-top: 80px; gap: 7px; }
   #que-hacemos .caps-intro, #que-hacemos .qs-item.is-on .qs-m { line-height: 1.42; }
+}
+
+/* ===== Títulos en blanco brillante: el mismo brillo que los símbolos de las tarjetas ===== */
+.t-luz { color: #fff; text-shadow: 0 0 0.02em rgba(255,255,255,0.6), 0 0 0.13em rgba(255,255,255,0.3), 0 0 0.5em rgba(255,255,255,0.14); }
+@media (max-width: 860px) { .t-luz { text-shadow: 0 0 0.02em rgba(255,255,255,0.6), 0 0 0.2em rgba(255,255,255,0.32); } }   /* celular: más liviano */
+/* ¿Cuándo necesitas…?: va solo el título, del tamaño del título de las tarjetas; ellas ocupan justo lo que queda de la pantalla */
+.prob-t { font-size: clamp(24px, 7.5vw, 46px); line-height: 1.04; padding-bottom: 0.04em; text-wrap: balance; }
+@media (min-width: 861px) {
+  .prob-t { font-size: min(max(30px, 3.2vw), 6.8vh); }
+  #problema .prob-in { height: 100vh; height: 100svh; min-height: 560px; padding-top: clamp(98px, 12.6vh, 122px); padding-bottom: clamp(18px, 4.4vh, 48px); gap: clamp(12px, 2.6vh, 28px); }
+  #problema .sg-row { flex: 1 1 0; height: auto; min-height: 340px; max-height: 660px; }
 }
