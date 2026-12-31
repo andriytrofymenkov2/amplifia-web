@@ -1,0 +1,65 @@
+/* Términos y privacidad: misma tipografía, colores y aire que la portada. Las medidas van en rem: en monitores de más de 1920 px crece todo junto. */
+@font-face { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; font-display: swap; src: url("../fonts/instrument-serif-italic.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("../fonts/instrument-serif.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 600; font-display: swap; src: url("../fonts/inter-var.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+:root { --ink: #070707; --paper: #efece5; --lime: #d7f24a; --serif: "Instrument Serif", "Times New Roman", serif; --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --pad: clamp(22px, 4.4vw, 4.75rem); }
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { font-size: max(16px, min(100vw / 1920, 100vh / 945) * 16); background: var(--ink); -webkit-text-size-adjust: 100%; scroll-padding-top: 7rem; }
+/* barra de desplazamiento (compu): fina, redondeada y sin flechas, sobre el negro de la página; se enciende en lima al pasar por encima y al arrastrarla.
+   En celular queda la del teléfono, que aparece sola y no ocupa lugar. */
+@media (hover: hover) and (pointer: fine) {
+  ::-webkit-scrollbar { width: 14px; height: 14px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  html::-webkit-scrollbar-track { background: #070707; }
+  ::-webkit-scrollbar-thumb { min-height: 72px; border: 4px solid transparent; border-radius: 99px; background: rgba(239,236,229,0.34) padding-box; }
+  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { border-width: 3px; background-color: #D7F24A; }
+}
+@supports not selector(::-webkit-scrollbar) { html { scrollbar-width: thin; scrollbar-color: rgba(239,236,229,0.4) #070707; } }
+body { min-height: 100vh; font-family: var(--sans); font-size: 1.0625rem; line-height: 1.65; color: rgba(239,236,229,0.84); -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: radial-gradient(52% 46% at 10% 12%, rgba(215,242,74,0.13), transparent 74%), radial-gradient(50% 48% at 94% 78%, rgba(215,242,74,0.12), transparent 74%); }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; border-radius: 4px; }
+.marco { width: 100%; max-width: 92rem; margin: 0 auto; padding: 0 var(--pad); }
+
+.cab { position: sticky; top: max(12px, env(safe-area-inset-top)); z-index: 5; padding-top: 12px; }
+.cab > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 3.9rem; padding: 0 1.5rem; border: 1px solid rgba(150,148,138,0.35); border-radius: 999px; background: var(--ink); }
+.marca { display: flex; align-items: center; gap: 0.75rem; font-family: var(--serif); font-style: italic; font-size: 1.375rem; color: #fff; }
+.marca svg { width: 1.6rem; height: 1.9rem; overflow: visible; }
+.marca .barra { fill: #fff; }
+.marca .franja { fill: var(--lime); }
+.volver { font-size: 0.9375rem; font-weight: 500; color: rgba(239,236,229,0.86); transition: color 0.25s; }
+
+h1 { max-width: 12em; margin-top: clamp(56px, 11vh, 8rem); font-family: var(--serif); font-weight: 400; font-size: clamp(46px, 6.2vw, 6.6rem); line-height: 1; letter-spacing: -0.02em; color: var(--paper); text-wrap: balance; }
+h1 em { font-style: normal; color: var(--lime); }
+.intro { max-width: 34em; margin-top: 1.6rem; font-size: clamp(17px, 1.3vw, 1.3rem); line-height: 1.5; color: var(--paper); }
+.fecha { margin-top: 1rem; font-size: 0.9375rem; color: rgba(239,236,229,0.62); }
+
+.cuerpo { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 43rem); justify-content: space-between; gap: 3rem clamp(2rem, 7vw, 9rem); margin-top: clamp(44px, 9vh, 7rem); }
+.indice { position: sticky; top: 8rem; align-self: start; display: grid; justify-items: start; gap: 0.1rem; }
+.indice a { padding: 0.36rem 0; font-size: 0.9875rem; line-height: 1.4; color: rgba(239,236,229,0.66); transition: color 0.25s; }
+.texto { grid-column: 2; display: grid; gap: clamp(38px, 6.4vh, 4rem); }
+h2 { margin-bottom: 0.9rem; font-family: var(--serif); font-weight: 400; font-size: clamp(29px, 2.4vw, 2.6rem); line-height: 1.12; letter-spacing: -0.01em; color: var(--paper); text-wrap: balance; }
+.texto p + p, .texto p + dl, .texto dl + p { margin-top: 1rem; }
+.texto b { font-weight: 600; color: var(--paper); }
+.texto a { color: var(--lime); text-decoration: underline; text-decoration-color: rgba(215,242,74,0.45); text-underline-offset: 0.22em; overflow-wrap: anywhere; }
+dl { display: grid; grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr); gap: 0.6rem 1.8rem; }
+dt { font-weight: 600; color: var(--paper); }
+dd { margin: 0; }
+
+.pie { display: flex; flex-wrap: wrap; gap: 0.8rem 2rem; margin-top: clamp(64px, 12vh, 9rem); padding-bottom: max(2.4rem, env(safe-area-inset-bottom)); font-size: 0.9375rem; color: rgba(239,236,229,0.66); }
+.pie span { margin-right: auto; }
+.pie a { transition: color 0.25s; }
+@media (hover: hover) { .volver:hover, .indice a:hover, .pie a:hover { color: var(--lime); } .texto a:hover { text-decoration-color: currentColor; } }
+
+@media (max-width: 860px) {
+  body { font-size: 1rem; line-height: 1.6; }
+  .cab > div { height: 3.625rem; padding: 0 1.25rem; }
+  .cuerpo { display: block; }
+  .indice { display: none; }
+  .pie { flex-direction: column; gap: 0.2rem; }
+  .pie span { order: 1; margin: 0.8rem 0 0; }
+  .pie a { padding: 0.5rem 0; }
+}
+@media (max-width: 420px) { dl { grid-template-columns: 1fr; gap: 0.1rem; } dd + dt { margin-top: 0.8rem; } }
+@media print { body::before, .cab, .indice, .pie { display: none; } body, h1, h2, .intro, .fecha, dt, .texto b, .texto a, h1 em { color: #000; } }

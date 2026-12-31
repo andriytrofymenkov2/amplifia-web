@@ -1,0 +1,8 @@
+# La página de trabajos realizados ya no existe: todo eso está en la portada. Quien tenga el enlace viejo llega a esa sección.
+/casos.html /#casos 301
+/casos /#casos 301
+/casos/ /#casos 301
+# Copia antigua de la portada
+/v2 / 301
+/v2/ / 301
+/v2/index.html / 301

@@ -16,6 +16,8 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var pad2 = function (n) { return ("0" + n).slice(-2); };
+  /* monitores de más de 1920 px: la página entera crece en proporción (v2/min/grande.css, lo genera _optimizar/armar.mjs). Es la misma cuenta que --u */
+  var escala = function () { return window.innerWidth > 1920 ? Math.max(1, Math.min(window.innerWidth / 1920, window.innerHeight / 945)) : 1; };
 
   /* ---------- scroll suave ---------- */
   var lenis = null;
@@ -44,6 +46,8 @@
   window.addEventListener("sa:lock", function (e) { if (lenis) { if (e.detail) lenis.stop(); else lenis.start(); } });
   menuBtn.addEventListener("click", function () { setMenu(!root.classList.contains("menu-open")); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+  /* si la ventana se agranda con el menú abierto, se cierra: en compu no hay botón para cerrarlo */
+  window.matchMedia("(min-width: 861px)").addEventListener("change", function (e) { if (e.matches && root.classList.contains("menu-open")) setMenu(false); });
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href^="#"]');
     if (!a) return;
@@ -62,11 +66,13 @@
   var saveData = !!conn.saveData || /(^|-)2g$/.test(conn.effectiveType || "");
   var lowTier = phone || cores <= 4 || mem <= 4 || /3g/.test(conn.effectiveType || "");
   var noVideo = saveData || reduce;
+  /* con internet lento (menos de 2 megas) va directo la versión liviana: la grande se frenaba varias veces en la primera vuelta */
+  var redLenta = conn.downlink > 0 && conn.downlink < 2;
   if (lowTier) root.classList.add("lowtier");
   try { var q = /[?&]tier=(low|high|none)/.exec(location.search); if (q) { lowTier = q[1] === "low"; noVideo = q[1] === "none"; root.classList.toggle("lowtier", lowTier); } } catch (e) {}
   /* portada: solo un celular táctil y parado recibe el video vertical; una computadora, aunque sea lenta o tenga la ventana angosta, nunca (misma regla que la imagen de carga en index.html) */
   var vertical = window.matchMedia("(max-width: 600px) and (orientation: portrait) and (pointer: coarse)");
-  function vsrc(v) { if (vertical.matches && v.getAttribute("data-vertical")) return v.getAttribute("data-vertical"); return lowTier || v._lite ? (v.getAttribute("data-lite") || v.getAttribute("data-phone") || v.getAttribute("data-src")) : v.getAttribute("data-src"); }
+  function vsrc(v) { if (vertical.matches && v.getAttribute("data-vertical")) return v.getAttribute("data-vertical"); return lowTier || redLenta || v._lite ? (v.getAttribute("data-lite") || v.getAttribute("data-phone") || v.getAttribute("data-src")) : v.getAttribute("data-src"); }
   function vload(v) {
     if (noVideo || v.getAttribute("src")) return;
     var s = vsrc(v); if (!s) return;
@@ -74,9 +80,22 @@
     v.addEventListener("loadeddata", function () { v.classList.add("is-ready"); }, { once: true });
   }
 
+  /* cambia a la versión liviana en el mismo punto; mientras llega queda a la vista el último cuadro, así no se nota */
+  function aLiviana(v) {
+    var t = v.currentTime; v._lite = true; freeze(v); v.src = vsrc(v); v.load();
+    v.addEventListener("playing", function () { if (!scrolling) unfreeze(v); }, { once: true });
+    v.addEventListener("loadeddata", function () { try { v.currentTime = t; } catch (e) {} if (v._s !== "play" || scrolling) return; var p = v.play(); if (p && p.catch) p.catch(function () {}); }, { once: true });
+  }
+
   /* gobernador de fluidez: si el video pierde cuadros, baja a la versión liviana; si aun así no da, queda la imagen fija (siempre se ve bien y nunca hay lag) */
   function watchVideo(v) {
     if (!v || v._watched || !v.getVideoPlaybackQuality) return; v._watched = true;
+    /* lo mismo si internet no llega a alimentarlo: a la segunda vez que se queda esperando datos en plena reproducción */
+    var esperas = 0;
+    v.addEventListener("waiting", function () {
+      if (lowTier || redLenta || v._lite || v.seeking || scrolling || document.hidden || v.currentTime < 0.2 || !v.buffered.length) return;
+      if (v.buffered.end(v.buffered.length - 1) < v.duration - 0.3 && ++esperas > 1) aLiviana(v);   /* solo mientras se está bajando */
+    });
     var lastT = 0, lastD = 0, bad = 0, checks = 0;
     var iv = setInterval(function () {
       if (document.hidden || v.paused || !v.readyState) return;
@@ -85,7 +104,7 @@
       if (dt > 8 && dd / dt > 0.14) bad++; else bad = Math.max(0, bad - 1);
       if (bad >= 2) {
         bad = 0;
-        if (!lowTier && !v._lite) { v._lite = true; var t = v.currentTime; v.src = vsrc(v); v.load(); v.addEventListener("loadeddata", function () { try { v.currentTime = t; } catch (e) {} var p = v.play(); if (p && p.catch) p.catch(function () {}); }, { once: true }); }
+        if (!lowTier && !redLenta && !v._lite) aLiviana(v);
         else { clearInterval(iv); noVideo = true; v.pause(); v.classList.remove("is-ready"); v.removeAttribute("src"); v.load(); root.classList.add("novideo"); }
       }
       if (checks > 40) clearInterval(iv);
@@ -160,7 +179,7 @@
   }
 
   /* ---------- cabecera, riel y progreso según la sección ---------- */
-  var railEl = $(".rail"), railN = $("#railN"), railT = $("#railT"), navLinks = $$(".nav a");
+  var railEl = $(".rail"), railN = $("#railN"), railT = $("#railT"), navLinks = $$(".nav a, .menu-links a");
   /* se ponen cuando la página ya está acomodada (los llama build) */
   function vigias() {
   $$("[data-name]").forEach(function (s, i) {
@@ -585,7 +604,7 @@
     buildHero();
     if (phone) ampliWalk("hero", null);   /* celular: deja a Ampli ubicado y armado desde ahora (invisible), no en pleno scroll */
 
-    var steps = [], destino = null, corrido = 0, cargando = body.classList.contains("is-loading") && !backTo;
+    var steps = [], destino = null, corrido = 0, cargando = body.classList.contains("is-loading");
     function alDestino() { if (destino && !finished) window.scrollTo(0, destino.getBoundingClientRect().top + window.pageYOffset + corrido); }
     /* mientras carga, lo que está debajo de la portada no ocupa lugar (ver .is-loading en v2.css): así no se rehace el diseño de toda la página
        con cada tipografía que llega. Recién ahora, con las tipografías listas, cada sección se acomoda una sola vez y en su propio paso. */
@@ -596,7 +615,7 @@
       vigias();
       /* si se entró con un link a una sección (o se recargó estando más abajo), se va ahí ahora, con todo acomodado y todavía detrás de la pantalla de carga */
       if (lugar) { destino = document.getElementById(lugar[1]); corrido = lugar[2] || 0; }
-      else if (!backTo && location.hash.length > 1) destino = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      else if (location.hash.length > 1) destino = document.getElementById(decodeURIComponent(location.hash.slice(1)));
       alDestino();
     });
     steps.push(function () {
@@ -682,14 +701,17 @@
     var sgCv = document.createElement("canvas").getContext("2d");
     function sgFit() {
       var vts = $$(".sg-vt", sgRow);
-      if (sgStack.matches) { vts.forEach(function (v) { v.style.fontSize = ""; }); return; }
-      var rowR = sgRow.getBoundingClientRect(), gap = parseFloat(getComputedStyle(sgRow).columnGap) || 10;
-      var collW = (rowR.width - gap * (sgs.length - 1)) / (sgs.length - 1 + 4.4), wmW = (vts[0].parentNode.querySelector(".sg-wm") || {}).getBoundingClientRect ? vts[0].parentNode.querySelector(".sg-wm").getBoundingClientRect().width : 76, avail = rowR.height - (wmW + 128), cap = collW * 0.5;
+      if (sgStack.matches) { vts.forEach(function (v) { v.style.fontSize = ""; }); sgRow.style.removeProperty("--rh"); return; }
+      sgRow.style.setProperty("--rh", sgRow.clientHeight + "px");   /* el alto real de la fila: de él dependen el símbolo, el título y el texto de cada tarjeta */
+      var rowR = sgRow.getBoundingClientRect(), gap = parseFloat(getComputedStyle(sgRow).columnGap) || 10, k = escala();
+      var collW = (rowR.width - gap * (sgs.length - 1)) / (sgs.length - 1 + 4.4), cap = collW * 0.5, wm = $(".sg-wm", sgRow), tk = $(".sg-tick", sgRow), wmW = wm ? wm.getBoundingClientRect().width : 76 * k;
       var cs = getComputedStyle(vts[0]);
       sgCv.font = "500 100px " + cs.fontFamily;
-      var size = cap;
-      vts.forEach(function (v) { size = Math.min(size, 100 * avail / (sgCv.measureText(v.textContent).width || 1) * 0.97); });
-      size = Math.max(16, size).toFixed(1) + "px";
+      var largo = Math.max.apply(null, vts.map(function (v) { return sgCv.measureText(v.textContent).width; })) || 1;
+      var size = Math.min(cap, 100 * (rowR.height - wmW - 128 * k) / largo * 0.97);
+      /* pantallas bajas: se usa todo el lugar que queda debajo del símbolo y su filete, así el título nunca los pisa */
+      if (size < 17 * k && wm && tk) size = Math.min(17 * k, 100 * (rowR.bottom - parseFloat(cs.bottom) - 14 * k - (tk.offsetHeight ? tk : wm).getBoundingClientRect().bottom) / largo * 0.98);
+      size = Math.max(12, size).toFixed(1) + "px";
       vts.forEach(function (v) { v.style.fontSize = size; });
     }
     sgFit();
@@ -864,7 +886,7 @@
         var line = spark.parentNode.getBoundingClientRect(); lineW = line.width;
         colX = cols.map(function (col) { var cs = getComputedStyle(col, "::before"); return col.getBoundingClientRect().left + (parseFloat(cs.left) || 0) + (parseFloat(cs.marginLeft) || 0) + 7.5 - line.left; });
       }
-      measure(); window.addEventListener("resize", function () { measure(); });
+      measure(); window.addEventListener("resize", function () { measure(); spark.style.transform = "translate3d(" + (luz.p * lineW).toFixed(2) + "px,0,0)"; });
       function hits() {
         var sx = luz.p * lineW + 10;
         spark.style.transform = "translate3d(" + (luz.p * lineW).toFixed(2) + "px,0,0)";
@@ -962,6 +984,11 @@
     /* 11 · contacto: se destapa con paralaje */
     gsap.fromTo("#ctInner", { yPercent: -14 }, { yPercent: 0, ease: "none", scrollTrigger: { trigger: "#contacto", start: "top bottom", end: "top top", scrub: true } });
     gsap.fromTo("#contacto .ct-bg", { scale: 1.25 }, { scale: 1, ease: "none", scrollTrigger: { trigger: "#contacto", start: "top bottom", end: "bottom bottom", scrub: true } });
+    /* el título se disuelve recién cuando empieza a meterse debajo de la barra: al llegar al pie no queda cortado detrás del menú */
+    var hb = $("#contacto h2");
+    if (!phone && hb) gsap.to(hb, { opacity: 0, ease: "none", scrollTrigger: { trigger: "#contacto", scrub: true, invalidateOnRefresh: true,
+      start: function () { return "top+=" + Math.round(hb.offsetTop + hb.offsetHeight * 0.15 - 84 * escala()) + " top"; },
+      end: function () { return "top+=" + Math.round(hb.offsetTop + hb.offsetHeight * 0.8 - 130 * escala()) + " top"; } } });
     feed($("#contacto"), [$("#contacto video")]);
     });
     /* cada sección se arma en su propio paso, cuando el navegador está libre: antes era un solo bloque de ~60 ms
@@ -971,7 +998,7 @@
     var scrollingNow = false, scrollEndT = null;
     window.addEventListener("scroll", function () { scrollingNow = true; clearTimeout(scrollEndT); scrollEndT = setTimeout(function () { scrollingNow = false; }, 160); }, { passive: true });
     function whenCalm(fn) {
-      if (backTo || !finished || !scrollingNow) return fn();
+      if (!finished || !scrollingNow) return fn();
       var tries = 0;
       (function wait() { if (!scrollingNow || ++tries > 12) fn(); else setTimeout(wait, 120); })();
     }
@@ -986,8 +1013,7 @@
       if (i === conMuestras && ensayos.length) { alVaciar = function () { run(i); }; return; }
       if (i >= steps.length) { whenCalm(function () {
         ScrollTrigger.refresh();
-        if (backTo) goBackTo();
-        else alDestino();   /* los últimos pasos pudieron mover algo el alto de lo de arriba */
+        alDestino();   /* los últimos pasos pudieron mover algo el alto de lo de arriba */
         if (lugar) try { history.scrollRestoration = "auto"; } catch (e) {}
         armada();
       }); return; }
@@ -996,7 +1022,7 @@
         avance = 20 + 80 * (i + 1) / steps.length;
         var next = function () { run(i + 1); };
         /* detrás de la pantalla de carga: paso por paso, para que el logo se siga moviendo entre uno y otro */
-        if (backTo) next(); else if (!finished) setTimeout(next, 0);
+        if (!finished) setTimeout(next, 0);
         else if (window.requestIdleCallback) requestIdleCallback(next, { timeout: 400 }); else setTimeout(next, 30);
       });
     })(0);
@@ -1207,6 +1233,11 @@
     new IntersectionObserver(function (es) { faqEl.classList.toggle("is-off", !es[0].isIntersecting); if (!es[0].isIntersecting) ampliHideZoom(); }, { rootMargin: "80px" }).observe(faqEl);
   }
 
+  /* ---------- pie: el año se actualiza solo ---------- */
+  var anio = new Date().getFullYear(); if (anio > 2027 && $("#anio")) $("#anio").textContent = anio;
+  /* con el pie a la vista, el globo de Ampli no tapa los enlaces */
+  if ("IntersectionObserver" in window && $(".foot")) new IntersectionObserver(function (e) { body.classList.toggle("en-pie", e[0].isIntersecting); }, { rootMargin: "0px 0px -90px 0px" }).observe($(".foot"));
+
   /* ---------- formulario ---------- */
   var form = $("#cf"), note = $("#cfNote");
   function values() {
@@ -1246,23 +1277,12 @@
     if (barra > 0) body.style.paddingRight = barra + "px";
   }
   function conBarra() { body.style.paddingRight = ""; }
-  /* regreso desde la página de casos (o link con #sección): sin pantalla de carga, directo a la sección */
-  /* solo cuando se vuelve de casos.html (con "atrás" o con su botón "Volver"); en cualquier otra entrada la carga es la de siempre */
-  var backTo = null;
-  try {
-    var flag = sessionStorage.getItem("ampBack"); sessionStorage.removeItem("ampBack");
-    var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
-    var ref = document.referrer || "", fromCasos = ref.indexOf(location.host) >= 0 && /\/casos\.html/.test(ref);
-    if (fromCasos || (flag && nav.type === "back_forward")) backTo = (location.hash || "").replace("#", "") || "casos";
-  } catch (e) {}
-  if (backTo && !document.getElementById(backTo)) backTo = null;
-  if (backTo && location.hash) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} }
-  if (backTo) root.classList.add("quick");
   /* al recargar o volver atrás se queda en el mismo lugar. El navegador no puede reponerlo solo: mientras carga, las secciones todavía no ocupan lugar */
   var lugar = null;
   try {
     var guardado = JSON.parse(sessionStorage.getItem("ampLugar") || "null");
-    if (!backTo && guardado && guardado[0] === location.pathname && (nav.type === "reload" || nav.type === "back_forward")) { lugar = guardado; history.scrollRestoration = "manual"; }
+    var nav = (performance.getEntriesByType && performance.getEntriesByType("navigation")[0]) || {};
+    if (guardado && guardado[0] === location.pathname && (nav.type === "reload" || nav.type === "back_forward")) { lugar = guardado; history.scrollRestoration = "manual"; }
   } catch (e) {}
   window.addEventListener("pagehide", function () {
     try {
@@ -1271,25 +1291,8 @@
       sessionStorage.setItem("ampLugar", JSON.stringify([location.pathname, en ? en.id : "", en ? Math.round(-en.getBoundingClientRect().top) : 0]));
     } catch (e) {}
   });
-  document.addEventListener("click", function (e) {
-    var a = e.target.closest && e.target.closest('a[href*="casos.html"]');
-    if (a) { try { sessionStorage.setItem("ampBack", "casos"); } catch (err) {} }
-  });
-  function goBackTo() {
-    var el = document.getElementById(backTo); if (!el) return;
-    var y = el.getBoundingClientRect().top + window.pageYOffset;
-    if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); } else window.scrollTo(0, y);   /* resize: que tome el alto final, si no se queda corto */
-    ScrollTrigger.update();
-    requestAnimationFrame(function () { root.classList.add("quick-done"); setTimeout(function () { if (pre.parentNode) pre.remove(); }, 450); });
-  }
   function finish() {
     if (finished) return; finished = true; avance = 100; preN.textContent = "100";
-    if (backTo) {
-      body.classList.remove("is-loading");
-      gsap.set(".hero-word", { yPercent: 0, opacity: 1 });
-      if (lenis) lenis.start();
-      conBarra(); return;
-    }
     body.classList.remove("is-loading"); if (!lenis) conBarra();
     var hv = $("#hero video"); if (hv) { vload(hv); if (reduce) vplay(hv); }
     if (hv) { freeze(hv); unfreeze(hv); }   /* la foto fija del video (la que se usa mientras se baja) queda preparada: armarla recién al primer golpe de rueda trababa */
@@ -1308,6 +1311,8 @@
       .call(function () { if (lenis) lenis.start(); conBarra(); }, null, 1.2)
       .call(function () { pre.remove(); }, null, 1.56);
     tl.from([".hero-tag", ".hero-scroll", ".hdr", ".rail"], { opacity: 0, y: 16, duration: 1, stagger: 0.12, ease: "power3.out" }, 1.4);
+    /* la entrada no deja nada escrito en la barra: si no, al cambiar el zoom quedaba corrida y cortada a la izquierda */
+    tl.set(".hdr", { clearProps: "transform,opacity" });
   }
   var fontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
   if (document.fonts && document.fonts.load) fontsReady = Promise.all(['400 20px "Instrument Serif"', 'italic 400 20px "Instrument Serif"', '400 20px "Inter"'].map(function (f) { return document.fonts.load(f).catch(function () {}); })).then(function () { return document.fonts.ready; });
@@ -1319,9 +1324,9 @@
     .from(".pre-mark .bar", { scaleY: 0, duration: 0.9, stagger: 0.12, ease: "power3.out" }, 0)
     .to(counter, { v: 100, duration: 1.25, ease: "power2.inOut", onUpdate: cuenta, onComplete: function () { gsap.ticker.add(cuenta); } }, 0);
   /* el número sigue el avance real: en un equipo rápido sube como siempre; en uno lento no llega a 100 antes de estar listo */
-  function cuenta() { var n = Math.round(Math.min(counter.v, backTo ? 100 : avance)); if (n !== mostrado) { mostrado = n; preN.textContent = n; } if (finished) gsap.ticker.remove(cuenta); }
+  function cuenta() { var n = Math.round(Math.min(counter.v, avance)); if (n !== mostrado) { mostrado = n; preN.textContent = n; } if (finished) gsap.ticker.remove(cuenta); }
   /* lo que tarda el logo en dibujarse completo */
-  var minTime = new Promise(function (res) { setTimeout(res, backTo ? 0 : 1300); });
+  var minTime = new Promise(function (res) { setTimeout(res, 1300); });
   /* el hero se prepara en cuanto la tipografía está lista, mientras la barra de carga todavía sube:
      así llega ya armado (letras separadas, en su lugar) al momento de la cortina, sin nada que calcular */
   var buildStarted = false;
@@ -1330,16 +1335,38 @@
     try { buildHero(); } catch (e) { if (window.console) console.error(e); }
     /* el resto de la página se arma ahora, detrás de la pantalla de carga (todavía no se puede bajar ni hay animación de entrada
        que cuidar). Antes se armaba justo después de levantar la cortina, cuando ya se está bajando: eran los tirones del principio. */
-    if (!backTo) runBuild();
+    runBuild();
   });
-  Promise.race([Promise.all([fontsReady, fotoLista, minTime, backTo ? null : paginaArmada]), new Promise(function (res) { setTimeout(res, 5500); })]).then(function () {
+  Promise.race([Promise.all([fontsReady, fotoLista, minTime, paginaArmada]), new Promise(function (res) { setTimeout(res, 5500); })]).then(function () {
     try { buildHero(true); } catch (e) { if (window.console) console.error(e); }
     finish();
     /* el resto de la página (más pesado: frentes, roadmap, preguntas, anillo 3D…) se arma después de que
        el navegador ya pintó el primer cuadro de la cortina, para no competirle cuadros al efecto de entrada */
-    if (backTo) runBuild(); else if (!buildStarted) setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(runBuild, { timeout: 1500 }); else runBuild(); }, 1900);
+    if (!buildStarted) setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(runBuild, { timeout: 1500 }); else runBuild(); }, 1900);
   });
   setTimeout(function () { if (!finished) { body.classList.remove("is-loading"); if (pre.parentNode) pre.remove(); if (lenis) lenis.start(); conBarra(); } }, 9000);
+  /* al cambiar el zoom o el ancho de la ventana, la página cambia de alto: se queda en la misma parte de la misma sección.
+     Antes se conservaban los píxeles y, de golpe, aparecía otra sección */
+  (function () {
+    var secs = $$("main > section"), tops = [], ancho = window.innerWidth, y0 = window.pageYOffset, ancla = null, t = 0;
+    function medir() { var y = window.pageYOffset; tops = secs.map(function (s) { var r = s.getBoundingClientRect(); return [r.top + y, r.height || 1]; }); }
+    function volver() {
+      var r = secs[ancla[0]].getBoundingClientRect(), y = Math.max(0, Math.round(r.top + window.pageYOffset + r.height * ancla[1]));
+      if (Math.abs(y - window.pageYOffset) < 2) return;
+      if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); } else window.scrollTo(0, y);
+      ScrollTrigger.update();
+    }
+    /* si la persona se mueve en ese momento, manda ella (Ctrl + rueda o Ctrl + y - son el zoom, no cuentan) */
+    function suelta(e) { if (!ancla || e.ctrlKey || e.metaKey) return; ancla = null; clearTimeout(t); y0 = window.pageYOffset; medir(); }
+    window.addEventListener("scroll", function () { if (!ancla) y0 = window.pageYOffset; }, { passive: true });
+    ["wheel", "touchmove", "keydown", "pointerdown"].forEach(function (e) { window.addEventListener(e, suelta, { passive: true }); });
+    ScrollTrigger.addEventListener("refresh", function () { if (ancla) volver(); medir(); });
+    window.addEventListener("resize", function () {
+      if (window.innerWidth === ancho || !finished) return; ancho = window.innerWidth;
+      if (!ancla) { for (var i = tops.length - 1; i > 0 && tops[i][0] > y0 + 1; i--); if (!tops[i]) return; ancla = [i, (y0 - tops[i][0]) / tops[i][1]]; }
+      volver(); clearTimeout(t); t = setTimeout(function () { ancla = null; y0 = window.pageYOffset; }, 1200);
+    });
+  })();
   /* al terminar de bajar todo, se vuelve a medir solo si algo cambió de alto */
   var altoMedido = 0;
   ScrollTrigger.addEventListener("refresh", function () { altoMedido = document.documentElement.scrollHeight; });

@@ -18,6 +18,8 @@
 .dx-n { order: -2; display: flex; align-items: center; justify-content: center; gap: 12px; height: 62px; color: var(--paper, #efece5); }
 .dx-n b { font: 400 64px/1 "Instrument Serif", serif; color: var(--lime); min-width: 54px; text-align: right; font-variant-numeric: tabular-nums; } .dx-n span { font: 400 22px/1.05 "Instrument Serif", serif; }
 .dx-ej { order: -1; font-size: 13px; color: rgba(239,236,229,.62); }
+/* compu: el contador va debajo del gráfico, y el texto queda a la altura del centro del círculo */
+@media (min-width: 861px) { .dx-n { order: 1; } .dx-ej { order: 2; } .dx-copy { padding-bottom: 92px; } }
 .dx-nota { color: rgba(239,236,229,.86); white-space: nowrap; font-size: clamp(14px, .85vw, 16px); }
 .dx-act .btn { font-weight: 600; white-space: nowrap; font-size: clamp(15px, .95vw, 18px); }
 @media (max-width: 860px) {

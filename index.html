@@ -29,7 +29,8 @@
 <link rel="preload" as="font" type="font/woff2" href="v2/fonts/instrument-serif-italic.woff2" crossorigin>
 <link rel="preload" as="image" href="Imagenes%20usadas/portada-celular.jpg?v=4" media="(max-width: 600px) and (orientation: portrait) and (pointer: coarse)" fetchpriority="high">
 <link rel="preload" as="image" imagesrcset="Imagenes%20usadas/portada-escritorio-960.jpg?v=4 960w, Imagenes%20usadas/portada-escritorio-1920.jpg?v=4 1920w" imagesizes="100vw" media="not all and (max-width: 600px) and (orientation: portrait) and (pointer: coarse)" fetchpriority="high">
-<link rel="stylesheet" href="v2/min/web.css?v=12fa45da">
+<link rel="stylesheet" href="v2/min/web.css?v=9fa96323">
+<link rel="stylesheet" href="v2/min/grande.css?v=e3e64f18" media="(min-width: 1920.02px)">
 <link rel="preload" as="script" href="v2/vendor/gsap.min.js">
 <link rel="preload" as="script" href="v2/vendor/ScrollTrigger.min.js">
 <link rel="preload" as="script" href="v2/vendor/lenis.min.js">
@@ -56,24 +57,25 @@
     <a href="#proyectos">Programas</a>
   </nav>
   <a class="nav-cta" href="/diagnostico/">Empezá tu diagnóstico</a>
-  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><span class="mb-open">Menú</span><span class="mb-close">Cerrar</span><i></i></button>
+  <button class="menu-btn" type="button" aria-label="Menú" aria-expanded="false" aria-controls="menu"><span class="mb-open">Menú</span><span class="mb-close">Cerrar</span><i></i></button>
 </header>
 
 <div class="menu" id="menu" aria-hidden="true">
   <nav class="menu-links" aria-label="Principal">
-    <a href="#problema"><span aria-hidden="true">01</span>El problema</a>
-    <a href="#que-hacemos"><span aria-hidden="true">02</span>¿Qué hacemos?</a>
-    <a href="#casos"><span aria-hidden="true">03</span>Lo que construimos</a>
-    <a href="#frentes"><span aria-hidden="true">04</span>Frentes</a>
-    <a href="#metodo"><span aria-hidden="true">05</span>Metodología</a>
-    <a href="#servicios"><span aria-hidden="true">06</span>Servicios</a>
-    <a href="#consultora"><span aria-hidden="true">07</span>Nosotros</a>
-    <a href="#proyectos"><span aria-hidden="true">08</span>Programas</a>
-    <a href="#contacto"><span aria-hidden="true">09</span>Contacto</a>
+    <a href="#que-hacemos"><b>¿Qué hacemos?</b><span>Procesos, personas e inteligencia artificial</span></a>
+    <a href="#casos"><b>Lo que construimos</b><span>Sistemas a medida, casos y simulaciones</span></a>
+    <a href="#servicios"><b>Servicios</b><span>Diagnóstico, training e implementación</span></a>
+    <a href="#consultora"><b>Quiénes somos</b><span>Andriy Trofymenko y Christian Pollavini</span></a>
+    <a href="#proyectos"><b>Programas</b><span>Workshop Líderes Aumentados</span></a>
+    <a href="#contacto"><b>Contacto</b><span>Contanos qué desafío querés resolver</span></a>
   </nav>
-  <a class="menu-cta" href="/diagnostico/">Empezá tu diagnóstico <i aria-hidden="true">&rarr;</i></a>
-  <div class="menu-social"><a href="https://www.linkedin.com/company/grupo-amplifia/" target="_blank" rel="noopener" aria-label="LinkedIn de Grupo Amplifia"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#0A66C2"/><circle cx="14.2" cy="14" r="2.7" fill="#fff"/><rect x="11.7" y="18.6" width="5" height="14.6" rx="0.6" fill="#fff"/><path d="M20.4 18.6h4.8v2.1c.9-1.5 2.6-2.5 4.9-2.5 4.4 0 5.2 2.9 5.2 6.6v8.4h-5v-7.5c0-1.8-.1-3.2-1.9-3.2-2 0-2.5 1.4-2.5 3.2v7.5h-5.1z" fill="#fff"/></svg></a><a href="https://www.instagram.com/grupoamplifia/" target="_blank" rel="noopener" aria-label="Instagram de Grupo Amplifia"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><radialGradient id="igGM" cx="30%" cy="107%" r="140%"><stop offset="0" stop-color="#fdf497"/><stop offset=".08" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset="1" stop-color="#285AEB"/></radialGradient></defs><rect width="44" height="44" rx="11" fill="url(#igGM)"/><rect x="11" y="11" width="22" height="22" rx="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="22" cy="22" r="5.3" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="28.4" cy="15.6" r="1.6" fill="#fff"/></svg></a></div>
-  <div class="menu-foot"><span class="mf-wa">WhatsApp <a href="https://wa.me/5491133278023" target="_blank" rel="noopener">+54 9 11 3327-8023</a> / <a href="https://wa.me/5492966692544" target="_blank" rel="noopener">+54 9 2966 69-2544</a></span><a href="mailto:grupoamplifia@gmail.com">grupoamplifia@gmail.com</a></div>
+  <div class="menu-pie">
+    <a class="menu-cta" href="/diagnostico/">Empezá tu diagnóstico</a>
+    <div class="menu-foot">
+      <div><span>WhatsApp</span><a href="https://wa.me/5491133278023" target="_blank" rel="noopener">+54 9 11 3327-8023</a><a href="https://wa.me/5492966692544" target="_blank" rel="noopener">+54 9 2966 69-2544</a></div>
+      <div><span>Email</span><a href="mailto:grupoamplifia@gmail.com">grupoamplifia@gmail.com</a><div class="menu-social"><a href="https://www.linkedin.com/company/grupo-amplifia/" target="_blank" rel="noopener" aria-label="LinkedIn de Grupo Amplifia"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#0A66C2"/><circle cx="14.2" cy="14" r="2.7" fill="#fff"/><rect x="11.7" y="18.6" width="5" height="14.6" rx="0.6" fill="#fff"/><path d="M20.4 18.6h4.8v2.1c.9-1.5 2.6-2.5 4.9-2.5 4.4 0 5.2 2.9 5.2 6.6v8.4h-5v-7.5c0-1.8-.1-3.2-1.9-3.2-2 0-2.5 1.4-2.5 3.2v7.5h-5.1z" fill="#fff"/></svg></a><a href="https://www.instagram.com/grupoamplifia/" target="_blank" rel="noopener" aria-label="Instagram de Grupo Amplifia"><svg viewBox="0 0 44 44" aria-hidden="true"><defs><radialGradient id="igGM" cx="30%" cy="107%" r="140%"><stop offset="0" stop-color="#fdf497"/><stop offset=".08" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset="1" stop-color="#285AEB"/></radialGradient></defs><rect width="44" height="44" rx="11" fill="url(#igGM)"/><rect x="11" y="11" width="22" height="22" rx="6.5" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="22" cy="22" r="5.3" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="28.4" cy="15.6" r="1.6" fill="#fff"/></svg></a></div></div>
+    </div>
+  </div>
 </div>
 
 <div class="rail" aria-hidden="true"><b id="railN">01</b><i></i><span id="railT">Inicio</span></div>
@@ -178,11 +180,10 @@
   </div>
 </section>
 
-<!-- ===== CASOS (resumen; el detalle está en casos.html) ===== -->
+<!-- ===== CASOS ===== -->
 <section class="ks" id="casos" data-hdr="dark" data-name="Lo que construimos">
   <div class="ks-in ks-work">
     <div id="saHost"></div>
-    <noscript><a class="ks-more" href="casos.html"><span>Mirá todos los trabajos que realizamos.</span><i class="btn">Ver todos los trabajos</i></a></noscript>
   </div>
 </section>
 
@@ -201,7 +202,7 @@
 <section class="hz" id="frentes" data-hdr="dark" data-name="Frentes">
   <div class="stage">
     <div class="hz-track" id="hzTrack">
-      <div class="hz-intro"><span class="tiny">Frentes</span><h2 class="xl">Seis capacidades.<br>Un solo <em>sistema</em>.</h2><p class="hz-sub">Integramos lo que otras consultoras trabajan por separado.</p></div>
+      <div class="hz-intro"><h2 class="xl">Seis capacidades.<br>Un solo <em>sistema</em>.</h2><p class="hz-sub">Integramos lo que otras consultoras trabajan por separado.</p></div>
       <article class="card"><div class="card-body"><svg class="card-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="21" y="4" width="22" height="12" rx="3"/><path d="M32 16v8"/><path d="M32 24l13 12-13 12-13-12z" class="ac"/><path d="M19 36H9v14"/><path d="M45 36h10v14"/><rect x="2" y="50" width="16" height="10" rx="2.5"/><rect x="46" y="50" width="16" height="10" rx="2.5"/></svg><i class="card-rule" aria-hidden="true"></i><h3 class="lg">Procesos que escalan</h3><ul><li>Lean Manufacturing y 5S</li><li>Mapeo y estandarización de procesos</li><li>Flujo y layout de planta y oficina</li><li>Indicadores y control de gestión</li></ul></div></article>
       <article class="card"><div class="card-body"><svg class="card-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 30a21 21 0 0 1 36-14.500"/><path d="M49 6v11H38"/><path d="M53 34a21 21 0 0 1-36 14.500"/><path d="M15 58V47h11"/><path d="M27 32l4 4 8-9" class="ac"/></svg><i class="card-rule" aria-hidden="true"></i><h3 class="lg">Mejora continua</h3><ul><li>Kaizen y Six Sigma</li><li>Eliminación de pérdidas y desperdicios</li><li>Gestión visual y Kanban</li><li>Productividad que se sostiene</li></ul></div></article>
       <article class="card"><div class="card-body"><svg class="card-icon" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="20" r="8" class="ac"/><path d="M16 56c0-11 7-18 16-18s16 7 16 18"/><circle cx="12" cy="28" r="5"/><path d="M2 52c0-8 4-13 10-13"/><circle cx="52" cy="28" r="5"/><path d="M62 52c0-8-4-13-10-13"/></svg><i class="card-rule" aria-hidden="true"></i><h3 class="lg">Liderazgo y cultura de desempeño</h3><ul><li>Liderazgo adaptativo y toma de decisiones</li><li>Coaching ejecutivo y de equipos</li><li>Comunicación ejecutiva, acuerdos y feedback generativo</li><li>Cultura, cohesión y gestión del cambio</li></ul></div></article>
@@ -235,7 +236,6 @@
 <section class="svs" id="servicios" data-hdr="dark" data-name="Servicios">
   <div class="svs-in">
     <div class="svs-head">
-      <span class="tiny">Servicios</span>
       <h2 class="xl split">¿Qué podés <em>contratar</em>?</h2>
       <p class="svs-sub">Tres formas de trabajar juntos.</p>
     </div>
@@ -246,7 +246,6 @@
 <!-- ===== CTA ===== -->
 <section class="cta" id="diagnostico" data-hdr="dark" data-name="Diagnóstico">
   <div class="ambient a3"></div>
-  <p class="tiny">El primer paso</p>
   <h2 class="xl split">¿Tu organización crece<br>o sobrevive?<br>¿Y si la <em>amplificamos</em>?</h2>
   <p class="sub">Empezamos por un diagnóstico: entendemos cómo funciona hoy y te proponemos un camino a la medida.</p>
   <a class="btn" href="/diagnostico/">Agendá un diagnóstico</a>
@@ -255,7 +254,7 @@
 <!-- ===== 07 · NOSOTROS ===== -->
 <section class="us sheet" id="consultora" data-hdr="dark" data-name="Nosotros">
   <div class="us-head who-head">
-    <div><span class="tiny">Quiénes somos</span><h2 class="xl split">Dos disciplinas,<br>una sola <em>mirada</em>.</h2></div>
+    <div><h2 class="xl split">Dos disciplinas,<br>una sola <em>mirada</em>.</h2></div>
     <p class="who-close">Grupo Amplifia integra ambas miradas para que el cambio no quede solo en un proceso diseñado ni en una capacitación inspiradora.</p>
   </div>
   <div class="who-stage" id="whoStage">
@@ -290,7 +289,7 @@
       </div>
     </div>
   </div>
-  <div class="why"><div class="why-head"><span class="tiny">Por qué elegirnos</span><p>Lo que nos diferencia, en cuatro puntos.</p></div><ul class="why-grid"><li class="wy"><i class="wy-ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="12" r="4"/><circle cx="21" cy="12" r="4"/><path d="M4 26c0-4 3-7 7-7s7 3 7 7M14 26c0-4 3-7 7-7s7 3 7 7"/></svg></i><h3>Dos especialistas, un solo equipo</h3><p>Ingeniería de procesos y coaching de personas trabajando juntos. Los procesos marcan el camino; las personas lo recorren.</p></li><li class="wy"><i class="wy-ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 28s-9-8.5-9-15a9 9 0 0 1 18 0c0 6.5-9 15-9 15z"/><circle cx="16" cy="13" r="3.5"/></svg></i><h3>En el lugar de trabajo</h3><p>Trabajamos junto a tus equipos, in-company o de forma remota. No nos quedamos en un informe: acompañamos la implementación.</p></li><li class="wy"><i class="wy-ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 26h22"/><path d="M8 21l6-6 5 4 8-9"/><path d="M22 10h5v5"/></svg></i><h3>Resultados que se miden</h3><p>No te pedimos que nos creas: te lo mostramos con indicadores. <a href="casos.html">Mirá algunos trabajos realizados</a>.</p></li><li class="wy"><i class="wy-ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 25h20M9 25V13l7-6 7 6v12"/><path d="M13 25v-6h6v6"/></svg></i><h3>Cerca de tu empresa</h3><p>Tus procesos, tu equipo y Grupo Amplifia. Tu empresa, nunca sola.</p></li></ul></div>
+  <div class="why"><div class="why-head"><span class="tiny">Por qué elegirnos</span><p>Lo que nos diferencia, en cuatro puntos.</p></div><ul class="why-grid"><li class="wy"><i class="wy-ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="12" r="4"/><circle cx="21" cy="12" r="4"/><path d="M4 26c0-4 3-7 7-7s7 3 7 7M14 26c0-4 3-7 7-7s7 3 7 7"/></svg></i><h3>Dos especialistas, un solo equipo</h3><p>Ingeniería de procesos y coaching de personas trabajando juntos. Los procesos marcan el camino; las personas lo recorren.</p></li><li class="wy"><i class="wy-ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 28s-9-8.5-9-15a9 9 0 0 1 18 0c0 6.5-9 15-9 15z"/><circle cx="16" cy="13" r="3.5"/></svg></i><h3>En el lugar de trabajo</h3><p>Trabajamos junto a tus equipos, in-company o de forma remota. No nos quedamos en un informe: acompañamos la implementación.</p></li><li class="wy"><i class="wy-ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 26h22"/><path d="M8 21l6-6 5 4 8-9"/><path d="M22 10h5v5"/></svg></i><h3>Resultados que se miden</h3><p>No te pedimos que nos creas: te lo mostramos con indicadores.</p></li><li class="wy"><i class="wy-ic"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 25h20M9 25V13l7-6 7 6v12"/><path d="M13 25v-6h6v6"/></svg></i><h3>Cerca de tu empresa</h3><p>Tus procesos, tu equipo y Grupo Amplifia. Tu empresa, nunca sola.</p></li></ul></div>
 </section>
 
 <!-- ===== 08 · PROYECTOS ===== -->
@@ -330,29 +329,29 @@
 
 <!-- ===== 09 · EMPRESAS (triple cinta continua) ===== -->
 <section class="trust" id="clientes" data-hdr="dark" data-name="Empresas">
-  <div class="trust-head"><span class="tiny">Empresas con las que trabajamos</span></div>
+  <div class="trust-head"><h2 class="xl split">Empresas con las que <em>trabajamos</em>.</h2></div>
   <div class="tr-mq" role="region" aria-label="Empresas con las que trabajamos">
     <div class="tr-row r1"><div class="tr-track" style="animation-duration:90s">
-      <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-tiempo-sur.webp" alt="Tiempo Sur" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-autobahn.svg" alt="Autobahn" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-gualdesi.svg" alt="Gualdesi Hnos" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-ms.svg" alt="MS Patagonia" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-renault.svg" alt="Renault" loading="lazy" decoding="async"></span></figure>
+      <figure class="tr-card"><a class="tr-badge" href="https://www.tiemposur.com.ar/" target="_blank" rel="noopener" aria-label="Tiempo Sur, ir a su página web"><img src="Imagenes%20usadas/logos/logo-tiempo-sur.webp" alt="Tiempo Sur" loading="lazy" decoding="async"></a></figure>
+      <figure class="tr-card"><a class="tr-badge" href="https://autobahnvw.com.ar/" target="_blank" rel="noopener" aria-label="Autobahn, ir a su página web"><img src="Imagenes%20usadas/logos/logo-autobahn.svg" alt="Autobahn" loading="lazy" decoding="async"></a></figure>
+      <figure class="tr-card"><a class="tr-badge" href="https://gualdesihnos.com.ar/" target="_blank" rel="noopener" aria-label="Gualdesi Hnos, ir a su página web"><img src="Imagenes%20usadas/logos/logo-gualdesi.svg" alt="Gualdesi Hnos" loading="lazy" decoding="async"></a></figure>
+      <figure class="tr-card"><a class="tr-badge" href="https://mspatagonia.com/" target="_blank" rel="noopener" aria-label="MS Patagonia, ir a su página web"><img src="Imagenes%20usadas/logos/logo-ms.svg" alt="MS Patagonia" loading="lazy" decoding="async"></a></figure>
+      <figure class="tr-card"><a class="tr-badge" href="https://www.renault.com.ar/" target="_blank" rel="noopener" aria-label="Renault, ir a su página web"><img src="Imagenes%20usadas/logos/logo-renault.svg" alt="Renault" loading="lazy" decoding="async"></a></figure>
       <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-estudio-quinto.svg" alt="Estudio Quinto" loading="lazy" decoding="async"></span></figure>
       <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-lafranco.webp" alt="Farmacia La Franco" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-fehgra.svg" alt="Fehgra" loading="lazy" decoding="async"></span></figure>
+      <figure class="tr-card"><a class="tr-badge" href="https://fehgra.org.ar/" target="_blank" rel="noopener" aria-label="Fehgra, ir a su página web"><img src="Imagenes%20usadas/logos/logo-fehgra.svg" alt="Fehgra" loading="lazy" decoding="async"></a></figure>
       <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-chemical-glass.svg" alt="Chemical Glass" loading="lazy" decoding="async"></span></figure>
       <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-tiprendo.svg" alt="Tiprendo" loading="lazy" decoding="async"></span></figure>
       <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-la-zorra.svg" alt="La Zorra" loading="lazy" decoding="async"></span></figure>
       <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-plk.svg" alt="PLK" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-tiempo-sur.webp" alt="" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-autobahn.svg" alt="" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-gualdesi.svg" alt="" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-ms.svg" alt="" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-renault.svg" alt="" loading="lazy" decoding="async"></span></figure>
+      <figure class="tr-card" aria-hidden="true"><a class="tr-badge" href="https://www.tiemposur.com.ar/" target="_blank" rel="noopener" tabindex="-1"><img src="Imagenes%20usadas/logos/logo-tiempo-sur.webp" alt="" loading="lazy" decoding="async"></a></figure>
+      <figure class="tr-card" aria-hidden="true"><a class="tr-badge" href="https://autobahnvw.com.ar/" target="_blank" rel="noopener" tabindex="-1"><img src="Imagenes%20usadas/logos/logo-autobahn.svg" alt="" loading="lazy" decoding="async"></a></figure>
+      <figure class="tr-card" aria-hidden="true"><a class="tr-badge" href="https://gualdesihnos.com.ar/" target="_blank" rel="noopener" tabindex="-1"><img src="Imagenes%20usadas/logos/logo-gualdesi.svg" alt="" loading="lazy" decoding="async"></a></figure>
+      <figure class="tr-card" aria-hidden="true"><a class="tr-badge" href="https://mspatagonia.com/" target="_blank" rel="noopener" tabindex="-1"><img src="Imagenes%20usadas/logos/logo-ms.svg" alt="" loading="lazy" decoding="async"></a></figure>
+      <figure class="tr-card" aria-hidden="true"><a class="tr-badge" href="https://www.renault.com.ar/" target="_blank" rel="noopener" tabindex="-1"><img src="Imagenes%20usadas/logos/logo-renault.svg" alt="" loading="lazy" decoding="async"></a></figure>
       <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-estudio-quinto.svg" alt="" loading="lazy" decoding="async"></span></figure>
       <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-lafranco.webp" alt="" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-fehgra.svg" alt="" loading="lazy" decoding="async"></span></figure>
+      <figure class="tr-card" aria-hidden="true"><a class="tr-badge" href="https://fehgra.org.ar/" target="_blank" rel="noopener" tabindex="-1"><img src="Imagenes%20usadas/logos/logo-fehgra.svg" alt="" loading="lazy" decoding="async"></a></figure>
       <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-chemical-glass.svg" alt="" loading="lazy" decoding="async"></span></figure>
       <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-tiprendo.svg" alt="" loading="lazy" decoding="async"></span></figure>
       <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-la-zorra.svg" alt="" loading="lazy" decoding="async"></span></figure>
@@ -360,27 +359,27 @@
     </div></div>
     <div class="tr-row r2"><div class="tr-track" style="animation-duration:90s">
       <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-veneto.svg" alt="Veneto Automotores" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-ss.webp" alt="SS Servicios" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-ford-autostop.svg" alt="Ford Autostop" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-camara-el-calafate.svg" alt="Cámara de Hotelería, Gastronomía y Comercio de El Calafate" loading="lazy" decoding="async"></span></figure>
+      <figure class="tr-card"><a class="tr-badge" href="https://www.ssservicios.com.ar/" target="_blank" rel="noopener" aria-label="SS Servicios, ir a su página web"><img src="Imagenes%20usadas/logos/logo-ss.webp" alt="SS Servicios" loading="lazy" decoding="async"></a></figure>
+      <figure class="tr-card"><a class="tr-badge" href="https://autostopford.com.ar/" target="_blank" rel="noopener" aria-label="Ford Autostop, ir a su página web"><img src="Imagenes%20usadas/logos/logo-ford-autostop.svg" alt="Ford Autostop" loading="lazy" decoding="async"></a></figure>
+      <figure class="tr-card"><a class="tr-badge" href="https://www.camaracalafate.com.ar/" target="_blank" rel="noopener" aria-label="Cámara de El Calafate, ir a su página web"><img src="Imagenes%20usadas/logos/logo-camara-el-calafate.svg" alt="Cámara de Hotelería, Gastronomía y Comercio de El Calafate" loading="lazy" decoding="async"></a></figure>
       <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-southern.svg" alt="Southern Consultora Empresarial" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-siglo21.webp" alt="Siglo 21" loading="lazy" decoding="async"></span></figure>
+      <figure class="tr-card"><a class="tr-badge" href="https://21.edu.ar/" target="_blank" rel="noopener" aria-label="Siglo 21, ir a su página web"><img src="Imagenes%20usadas/logos/logo-siglo21.webp" alt="Siglo 21" loading="lazy" decoding="async"></a></figure>
       <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-grupo-costa.svg" alt="Grupo Costa" loading="lazy" decoding="async"></span></figure>
       <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-donatilio.svg" alt="Donatilio" loading="lazy" decoding="async"></span></figure>
       <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-chemical-parts.svg" alt="Chemical Parts" loading="lazy" decoding="async"></span></figure>
       <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-cachorro-petshop.svg" alt="Cachorro Pet Shop" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-banco-santa-cruz.svg" alt="Banco Santa Cruz" loading="lazy" decoding="async"></span></figure>
+      <figure class="tr-card"><a class="tr-badge" href="https://www.bancosantacruz.com/" target="_blank" rel="noopener" aria-label="Banco Santa Cruz, ir a su página web"><img src="Imagenes%20usadas/logos/logo-banco-santa-cruz.svg" alt="Banco Santa Cruz" loading="lazy" decoding="async"></a></figure>
       <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-veneto.svg" alt="" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-ss.webp" alt="" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-ford-autostop.svg" alt="" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-camara-el-calafate.svg" alt="" loading="lazy" decoding="async"></span></figure>
+      <figure class="tr-card" aria-hidden="true"><a class="tr-badge" href="https://www.ssservicios.com.ar/" target="_blank" rel="noopener" tabindex="-1"><img src="Imagenes%20usadas/logos/logo-ss.webp" alt="" loading="lazy" decoding="async"></a></figure>
+      <figure class="tr-card" aria-hidden="true"><a class="tr-badge" href="https://autostopford.com.ar/" target="_blank" rel="noopener" tabindex="-1"><img src="Imagenes%20usadas/logos/logo-ford-autostop.svg" alt="" loading="lazy" decoding="async"></a></figure>
+      <figure class="tr-card" aria-hidden="true"><a class="tr-badge" href="https://www.camaracalafate.com.ar/" target="_blank" rel="noopener" tabindex="-1"><img src="Imagenes%20usadas/logos/logo-camara-el-calafate.svg" alt="" loading="lazy" decoding="async"></a></figure>
       <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-southern.svg" alt="" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-siglo21.webp" alt="" loading="lazy" decoding="async"></span></figure>
+      <figure class="tr-card" aria-hidden="true"><a class="tr-badge" href="https://21.edu.ar/" target="_blank" rel="noopener" tabindex="-1"><img src="Imagenes%20usadas/logos/logo-siglo21.webp" alt="" loading="lazy" decoding="async"></a></figure>
       <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-grupo-costa.svg" alt="" loading="lazy" decoding="async"></span></figure>
       <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-donatilio.svg" alt="" loading="lazy" decoding="async"></span></figure>
       <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-chemical-parts.svg" alt="" loading="lazy" decoding="async"></span></figure>
       <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-cachorro-petshop.svg" alt="" loading="lazy" decoding="async"></span></figure>
-      <figure class="tr-card" aria-hidden="true"><span class="tr-badge"><img src="Imagenes%20usadas/logos/logo-banco-santa-cruz.svg" alt="" loading="lazy" decoding="async"></span></figure>
+      <figure class="tr-card" aria-hidden="true"><a class="tr-badge" href="https://www.bancosantacruz.com/" target="_blank" rel="noopener" tabindex="-1"><img src="Imagenes%20usadas/logos/logo-banco-santa-cruz.svg" alt="" loading="lazy" decoding="async"></a></figure>
     </div></div>
   </div>
 </section>
@@ -404,7 +403,10 @@
     <div class="ct-left">
       <h2 class="mega split">Hablemos.</h2>
       <p class="sub">Contanos qué desafío querés resolver. Empezamos por el diagnóstico.</p>
-      <div class="ct-direct"><span class="ct-wa">WhatsApp · <a href="https://wa.me/5491133278023" target="_blank" rel="noopener">+54 9 11 3327-8023</a> <i>/</i> <a href="https://wa.me/5492966692544" target="_blank" rel="noopener">+54 9 2966 69-2544</a></span><a href="mailto:grupoamplifia@gmail.com">grupoamplifia@gmail.com</a></div>
+      <div class="ct-direct">
+        <div><span>WhatsApp</span><p class="ct-wa"><a href="https://wa.me/5491133278023" target="_blank" rel="noopener">+54 9 11 3327-8023</a><a href="https://wa.me/5492966692544" target="_blank" rel="noopener">+54 9 2966 69-2544</a></p></div>
+        <div><span>Email</span><a href="mailto:grupoamplifia@gmail.com">grupoamplifia@gmail.com</a></div>
+      </div>
     </div>
     <form class="cf" id="cf" novalidate>
       <div class="cf-field"><label for="cfName">Nombre y apellido</label><input id="cfName" name="name" autocomplete="name"></div>
@@ -415,7 +417,22 @@
       <p class="cf-note" id="cfNote" role="status"></p>
     </form>
   </div>
-  <footer class="foot"><span>© 2026 Grupo Amplifia · Consultora en Río Gallegos, Santa Cruz</span></footer>
+  <footer class="foot">
+    <div class="foot-in">
+      <div class="foot-marca">
+        <a class="brand" href="#top" aria-label="Grupo Amplifia, volver al inicio"><svg viewBox="0 0 140 165" aria-hidden="true"><polygon class="bar" points="15,100 35,100 39,57 19,57"/><polygon class="bar" points="46,116 66,116 70,42 50,42"/><polygon class="bar" points="75,125 95,125 99,35 79,35"/><polygon class="bar" points="108,159 128,159 132,8 112,8"/><polygon class="stripe" points="15,102 15,72 105,48 105,78"/></svg><span>Grupo Amplifia</span></a>
+        <p class="foot-lema">Consultoría en procesos, personas e inteligencia artificial.</p>
+        <p>Río Gallegos, Santa Cruz, Argentina</p>
+      </div>
+      <div class="foot-cols">
+        <nav aria-label="Consultora"><b>Consultora</b><a href="#que-hacemos">¿Qué hacemos?</a><a href="#metodo">Metodología</a><a href="#servicios">Servicios</a><a href="#consultora">Quiénes somos</a><a href="#faq">Preguntas frecuentes</a></nav>
+        <nav aria-label="Recursos"><b>Recursos</b><a href="/diagnostico/?utm_source=pie">Diagnóstico online</a><a href="/simulacion/">Simulación</a><a href="#casos">Lo que construimos</a><a href="#proyectos">Programas</a><a href="https://lideresaumentados.com.ar" target="_blank" rel="noopener">Líderes Aumentados</a></nav>
+        <nav aria-label="Contacto"><b>Contacto</b><a href="https://wa.me/5491133278023" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:grupoamplifia@gmail.com">Email</a><a href="https://www.linkedin.com/company/grupo-amplifia/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.instagram.com/grupoamplifia/" target="_blank" rel="noopener">Instagram</a></nav>
+      </div>
+      <p class="foot-copy">© <span id="anio">2027</span> Grupo Amplifia. Todos los derechos reservados.</p>
+      <p class="foot-legal"><a href="/terminos/">Términos y condiciones</a><a href="/privacidad/">Política de privacidad</a></p>
+    </div>
+  </footer>
 </section>
 
 </main>
@@ -426,8 +443,8 @@
 <script src="v2/vendor/gsap.min.js"></script>
 <script src="v2/vendor/ScrollTrigger.min.js"></script>
 <script src="v2/vendor/lenis.min.js"></script>
-<script src="v2/min/v2.js?v=5380b722"></script>
-<script src="v2/min/soluciones.js?v=52926844"></script>
+<script src="v2/min/v2.js?v=332d653f"></script>
+<script src="v2/min/soluciones.js?v=e2573a55"></script>
 <script src="v2/min/mapa.js?v=aa449b5a"></script>
 </body>
 </html>
