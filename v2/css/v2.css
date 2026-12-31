@@ -1325,7 +1325,6 @@ input, textarea { -webkit-appearance: none; appearance: none; border-radius: 0; 
 /* título y texto con las mismas medidas que "¿Dónde está parada tu empresa?" */
 .caps-t { font-size: clamp(42px, 5vw, 92px); line-height: 1; }
 @media (max-width: 860px) { .caps-t { font-size: clamp(38px, 11.4vw, 60px); } }
-@media (min-width: 861px) and (max-height: 760px) { #que-hacemos #capsCols.qs { margin-top: 0; } }   /* notebook chica: que el título no empuje la lista hacia abajo */
 .caps-intro { max-width: 44em; font-size: clamp(17px, 1.3vw, 21px); line-height: 1.5; color: rgba(239,236,229,0.84); text-wrap: balance; margin: 0 auto; }
 .cols { flex: none; width: min(100%, 1080px); min-height: 0; height: min(52vh, 470px); grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.4vw, 22px); background: none; border: 0; border-radius: 0; overflow: visible; margin-top: clamp(8px, 2vh, 24px); }
 .cols .col, .cols .col + .col { position: relative; align-items: center; justify-content: center; text-align: center; gap: 18px; min-height: 0; padding: clamp(22px, 2.4vw, 38px); border: 1px solid rgba(215,242,74,0.34); border-radius: 20px; background: radial-gradient(90% 46% at 50% 108%, rgba(215,242,74,0.16), transparent 72%), #0b0b0b; }
@@ -2506,3 +2505,37 @@ section:not(#hero):not(#manifiesto):not(#que-hacemos) :is(.prob-head .tiny:first
 /* en monitores anchos el brillo de Programas se apaga antes del borde: si no, se ve un corte al costado del recuadro del Campus */
 @media (min-width: 1921px) { .pg-glow { background: radial-gradient(46% 40% at 82% 60%, rgba(215,242,74,0.12), transparent 100%); } }
 @media (max-width: 350px) { .menu-btn span { display: none !important; } }
+
+/* ===== ¿Qué hacemos? entera en una sola pantalla: título, texto, las tres palabras y la frase de cierre ===== */
+/* Los tamaños miran también el alto de la ventana (vh). --d es el círculo del símbolo, --o el aire de su anillo y --pf la letra de la explicación */
+/* una sola línea cierra la lista y abre la frase: antes eran dos casi pegadas */
+#que-hacemos .qs-item:last-child { border-bottom: 0; }
+#que-hacemos .caps-foot { border-top-color: rgba(239,236,229,0.14); }
+@media (min-width: 861px) {
+  #que-hacemos .caps-in { padding-top: clamp(94px, 12vh, 118px); padding-bottom: clamp(14px, 3vh, 44px); gap: clamp(8px, 1.7vh, 20px); }
+  #que-hacemos .caps-t { font-size: min(clamp(42px, 5vw, 92px), 10.1vh); padding-bottom: 0.04em; }
+  #que-hacemos #capsCols.qs { --d: clamp(120px, calc(36vh - 68px), 260px); --o: calc(var(--d) * 0.07); --pf: max(14px, min(clamp(15px, 1.3vw, 20px), 2.55vh)); align-items: stretch; margin-top: clamp(0px, 0.8vh, 12px); }
+  #que-hacemos .qs-list { grid-auto-rows: 1fr; }
+  #que-hacemos .qs-item { display: grid; align-content: center; padding: clamp(5px, 1.6vh, 20px) 0; }
+  #que-hacemos .qs-item .cap-title { font-size: min(clamp(54px, 7.4vw, 128px), 12vh); }
+  #que-hacemos .qs-stage { min-height: calc(var(--d) + var(--o) * 2 + 8px + var(--pf) * 7.75); }
+  #que-hacemos .qs-panel::before { width: var(--d); top: var(--o); outline-offset: var(--o); }
+  #que-hacemos .qs-ic { width: calc(var(--d) * 0.4615); margin-top: calc(var(--o) + var(--d) * 0.2692); }
+  #que-hacemos .qs-panel p { margin-top: calc(var(--o) + var(--d) * 0.2692 + 8px); font-size: var(--pf); }
+  #que-hacemos .caps-foot { margin-top: calc(-1 * clamp(8px, 1.7vh, 20px)); padding-top: clamp(12px, 2.6vh, 30px); }
+  #que-hacemos .caps-foot .caps-sum { font-size: min(clamp(24px, 2.5vw, 42px), 4.6vh); }
+}
+@media (max-width: 860px) {
+  #que-hacemos .caps-in { padding-top: clamp(84px, 10.5svh, 110px); padding-bottom: clamp(14px, 2.6svh, 42px); gap: clamp(8px, 1.6svh, 22px); }
+  #que-hacemos .caps-intro, #que-hacemos .qs-item.is-on .qs-m { font-size: clamp(15px, 4.1vw, 17px); line-height: 1.5; }
+  #que-hacemos #capsCols.qs { margin-top: clamp(0px, 0.8svh, 25px); }
+  #que-hacemos .qs-item { padding: clamp(6px, 1.4svh, 22px) 0; }
+  #que-hacemos .qs-item .cap-title { font-size: clamp(42px, min(14vw, 6.3svh), 72px); }
+  #que-hacemos .caps-foot { margin-top: calc(-1 * clamp(8px, 1.6svh, 22px)); padding-top: clamp(12px, 2svh, 20px); }
+  #que-hacemos .caps-foot .caps-sum { font-size: clamp(20px, 5.9vw, 34px); max-width: calc(100% - 52px); text-wrap: balance; }   /* a la derecha van los botones flotantes */
+}
+/* celular angosto con la barra del navegador a la vista */
+@media (max-width: 860px) and (max-height: 690px) {
+  #que-hacemos .caps-in { padding-top: 80px; gap: 7px; }
+  #que-hacemos .caps-intro, #que-hacemos .qs-item.is-on .qs-m { line-height: 1.42; }
+}
