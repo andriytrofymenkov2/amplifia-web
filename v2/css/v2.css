@@ -264,6 +264,7 @@ html[data-hdr="light"] .rail { color: var(--ink); }
 .ct-direct { display: grid; grid-template-columns: auto auto; justify-content: start; gap: 26px clamp(44px, 5.4vw, 104px); margin-top: clamp(16px, 3vh, 34px); }
 .ct-direct span { display: block; margin-bottom: 8px; font-size: clamp(14px, 0.9vw, 16px); color: rgba(239,236,229,0.62); }
 .ct-direct a { display: block; width: fit-content; font-family: var(--serif); font-size: clamp(23px, 1.95vw, 36px); line-height: 1.4; transition: color 0.25s ease; }
+.ct-direct a[href^="mailto"] { position: relative; top: -0.08em; }   /* comparte renglón con el número, pero las minúsculas y las colas de g y p lo hacían ver más abajo */
 .ct-direct a:hover { color: var(--lime); }
 @media (max-width: 860px) { .ct-direct { justify-content: space-between; gap: 16px; margin-top: 6px; } .ct-direct span { margin-bottom: 2px; } .ct-direct a { padding: 5px 0; font-size: clamp(17px, 5.1vw, 30px); white-space: nowrap; } }
 .cf { display: grid; gap: 22px; }
